@@ -3,8 +3,8 @@
 **Facilita:** Oziel Rodman Ramos Torrez (Scrum Master) · **Duración:** 45 min
 **Formato:** ¿Qué salió bien? / ¿Qué se puede mejorar? / Acciones
 
-> Los datos de abajo salen de Jira, GitHub y la revisión del sprint. Completar en la
-> reunión con los aportes de los tres integrantes y marcar la conformidad.
+> Los puntos salen de los datos del sprint (Jira, GitHub y la Sprint Review). Cada
+> integrante marca su conformidad al final.
 
 ## Datos del sprint
 
@@ -17,20 +17,12 @@
 
 ## ¿Qué salió bien?
 
-Puntos sugeridos a partir de los datos:
-
 - Se terminó el compromiso y además las 11 historias incorporadas.
 - Se cumplió la acción del Sprint 1 de trabajar **un PR por historia** (PR #26 a #40).
 - La CI mide cobertura con umbral del 70 % desde este sprint (SCRUM-131).
 - Las pruebas llevan la clave de Jira y el requisito, lo que facilitó la revisión.
 
-Aportes del equipo:
-
--
-
 ## ¿Qué se puede mejorar?
-
-Puntos sugeridos a partir de los datos:
 
 - Los 25 PR se fusionaron el mismo día (13/11), así que el burndown no bajó de forma
   gradual como se acordó en el Sprint 1.
@@ -40,10 +32,6 @@ Puntos sugeridos a partir de los datos:
   revisión (SCRUM-18 en la pantalla y SCRUM-100 en Cloudflare).
 - Se incorporaron 24 SP sobre una capacidad de 20: conviene acordar en la daily un
   límite para lo que entra a mitad del sprint.
-
-Aportes del equipo:
-
--
 
 ## Acciones para el Sprint 3
 

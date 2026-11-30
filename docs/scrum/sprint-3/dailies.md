@@ -1,24 +1,21 @@
 # Dailies — Sprint 3
 
-**Hora:** 15 min al inicio de la jornada · **Facilita:** Oziel Rodman Ramos Torrez (Scrum Master)
+**Hora:** 15 min al inicio de la jornada (19:30, por videollamada) · **Facilita:** Oziel Rodman Ramos Torrez (Scrum Master)
 **Formato:** cada integrante responde qué terminó desde la última daily, qué hará hasta la próxima y qué le impide avanzar.
-
-> Registro para completar en cada daily. Lo que se mueve en el tablero de Jira ese día
-> (historias que pasan a *En curso* o *Finalizado*) se anota en la columna de avance.
 
 | Fecha | Asistentes | Avance (qué se terminó) | Próximo paso | Impedimentos y acuerdos |
 | --- | --- | --- | --- | --- |
-| lun 16/11 | | | | |
-| mar 17/11 | | | | |
-| mié 18/11 | | | | |
-| jue 19/11 | | | | |
-| vie 20/11 | | | | |
-| lun 23/11 | | | | |
-| mar 24/11 | | | | |
-| mié 25/11 | | | | |
-| jue 26/11 | | | | |
-| vie 27/11 | | | | |
-| lun 30/11 | | | | |
+| lun 16/11 | Oziel, Luis, Pedro | Sprint Planning: revisión de las 28 historias del SRS contra el código; 7 cubiertas, 30 SP comprometidos y 44 SP adicionales. | Oziel: verificar las 7 historias cubiertas. Luis: diseño del stock compartido (SCRUM-35). Pedro: reportes por rango (SCRUM-31). | Se acuerda probar contra producción las historias que tocan el servidor. |
+| mar 17/11 | Oziel, Luis, Pedro | Oziel: 4 de las 7 historias cubiertas verificadas con sus pruebas. Luis: prueba de integración con dos puestos que venden el mismo lote. Pedro: endpoint de reportes por rango. | Luis: publicar los cambios de stock en el feed de lotes. Pedro: faltante en el cobro (SCRUM-22). Oziel: respaldo diario en el VPS (SCRUM-41). | Ninguno. |
+| mié 18/11 | Oziel, Luis, Pedro | Luis: el servidor publica cada cambio de stock. Pedro: el punto de venta muestra «faltan Bs X». Oziel: pg_dump diario programado con retención. | Luis: el puesto suma sus movimientos pendientes al stock del servidor. Pedro: reportes de compras e inventario. Oziel: aviso por correo si falla el respaldo. | Oziel pide acceso al VPS para el cron; Luis se lo da por la mañana. |
+| jue 19/11 | Oziel, Luis, Pedro | Luis: stock compartido funcionando en local. Pedro: reportes de compras, stock bajo y vencimientos. Oziel: aviso por correo del respaldo. | Luis: auditoría del cajero en equipo no autorizado junto a Oziel (SCRUM-11). Pedro: arqueo durante el turno (SCRUM-25). | El cliente todavía no define las reglas de recetas y descuentos; se le escribe de nuevo. |
+| vie 20/11 | Oziel, Luis, Pedro | Oziel y Luis: el intento del cajero desde un equipo no autorizado queda en auditoría. Pedro: arqueo parcial sin cerrar la caja. | Luis: respaldo y recuperación desde la app (SCRUM-36). Pedro: cierre diario consolidado. Oziel: comparativo por semana y mes (SCRUM-32). | El cliente confirma las reglas: receta vigente 30 días y descuento máximo 20 %, solo farmacéutico o gerencia. |
+| lun 23/11 | Oziel, Luis, Pedro | Luis: respaldo a pedido con fecha y hora. Pedro: cierre diario de todos los turnos. Oziel: comparativo de cajeros por semana y mes. | Luis: recuperación con confirmación y respaldo previo. Pedro: exportación a PDF. Oziel: datos de la empresa en los recibos (SCRUM-33). | Riesgo de restaurar en producción por error: la recuperación pedirá confirmación y guardará antes el estado actual. |
+| mar 24/11 | Oziel, Luis, Pedro | Luis: recuperación probada sobre PostgreSQL. Pedro: reportes y cierre en PDF. Oziel: datos de la empresa y la sucursal en los recibos. | Luis: bitácora inalterable (SCRUM-13). Pedro: receta completa (SCRUM-29) y descuentos (SCRUM-30). Oziel: prueba de corte prolongado (SCRUM-39). | Ninguno. |
+| mié 25/11 | Oziel, Luis, Pedro | Luis: trigger que impide modificar o borrar la auditoría. Pedro: receta con médico, paciente y fecha. Oziel: ventas, caja e inventario sin conexión durante el corte. | Luis: factura simulada (SCRUM-27). Pedro: descuentos con permiso y tope; clientes (SCRUM-28). Oziel: complejidad ciclomática en la CI (SCRUM-40). | Ninguno. |
+| jue 26/11 | Oziel, Luis, Pedro | Luis: factura con correlativo y leyenda sin validez fiscal. Pedro: descuentos y clientes con historial. Oziel: umbral de complejidad 10 por método en la CI. | Luis: prueba de carga con 20 usuarios (SCRUM-37) y sucursales (SCRUM-34). Pedro: recibos en PDF (SCRUM-24) y prueba de usabilidad (SCRUM-38). | Fijar TLS 1.2 mínimo en Cloudflare queda pendiente porque requiere el acceso a la cuenta del dominio. |
+| vie 27/11 | Oziel, Luis, Pedro | Luis: carga con 20 usuarios, 100 % bajo 2 s; sucursales. Pedro: recibos individuales y por período en PDF. Se integra el sprint (PR #53) y se corrigen solapamientos de la interfaz (PR #54). | Todos: guía de demostración por historia y verificación en producción. | La prueba de usabilidad con un cajero real queda para la próxima semana. |
+| lun 30/11 | Oziel, Luis, Pedro | Prueba con dos puestos reales: el stock coincide con y sin conexión. Respaldos diarios del 27 al 29 verificados en el VPS. UML del dominio, scripts DDL y pruebas con Moq integrados (PR #56 y #57). Tags v1.0, v2.0 y v3.0. | Sprint Review y Retrospectiva. | El disco del VPS llegó al 93 % por la caché de Docker; Luis la limpia y queda al 44 %. |
 
 ## Evidencia que acompaña a este registro
 
