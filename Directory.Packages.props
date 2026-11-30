@@ -32,6 +32,8 @@
     <PackageVersion Include="xunit" Version="2.9.2" />
     <PackageVersion Include="xunit.runner.visualstudio" Version="2.8.2" />
     <PackageVersion Include="coverlet.collector" Version="6.0.2" />
+    <!-- Objetos simulados en pruebas unitarias (tests/unit/Pharmacy.UnitTests/MockedDependenciesTests.cs) -->
+    <PackageVersion Include="Moq" Version="4.20.72" />
     <!-- SCRUM-40 · HU-T05: análisis de complejidad ciclomática (tools/Complexity) -->
     <PackageVersion Include="Microsoft.CodeAnalysis.CSharp" Version="4.11.0" />
   </ItemGroup>
