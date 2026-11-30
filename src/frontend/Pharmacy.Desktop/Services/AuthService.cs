@@ -21,12 +21,13 @@ public sealed class AuthService(ApiClient api, Session session, SyncStatus statu
             await CacheCredentialAsync(response, password);
             return null;
         }
-        catch (ApiException e)
+        catch (ApiException e) when (!e.IsServerUnavailable)
         {
             return e.Message;
         }
-        catch (Exception e) when (e is HttpRequestException or TaskCanceledException)
+        catch (Exception e) when (e is HttpRequestException or TaskCanceledException or ApiException)
         {
+            // Sin red, o el proxy responde 502/503/504 porque el Gateway no está: inicio de sesión local.
             status.Update(online: false);
             return await OfflineLoginAsync(userName, password);
         }

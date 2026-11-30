@@ -91,6 +91,12 @@ public sealed class SyncWorker(
             await UpdatePendingAsync(false, "Sin conexión con el servidor", ct);
             return false;
         }
+        catch (ApiException e) when (e.IsServerUnavailable)
+        {
+            // El proxy respondió, pero el servidor no está disponible: igual que un corte de conexión.
+            await UpdatePendingAsync(false, "Sin conexión con el servidor", ct);
+            return false;
+        }
         catch (ApiException e)
         {
             if (e.Status == 401) session.SetToken(null);

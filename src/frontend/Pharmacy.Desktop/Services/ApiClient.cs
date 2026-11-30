@@ -8,6 +8,15 @@ namespace Pharmacy.Desktop.Services;
 public sealed class ApiException(int status, string message) : Exception(message)
 {
     public int Status { get; } = status;
+
+    /// <summary>
+    /// SCRUM-39 · HU-T04 (RNF-006): la respuesta no viene de los servicios sino del proxy (nginx o Cloudflare),
+    /// que responde 502, 503, 504 o 520 a 524 cuando el Gateway no está disponible. Para el puesto equivale a
+    /// no tener conexión.
+    /// </summary>
+    public bool IsServerUnavailable => IsUnavailableStatus(Status);
+
+    public static bool IsUnavailableStatus(int status) => status is 502 or 503 or 504 or (>= 520 and <= 524);
 }
 
 /// <summary>Cliente HTTPS/REST hacia el API Gateway (Identity, Sync y Business).</summary>
@@ -69,6 +78,8 @@ public sealed partial class ApiClient(IHttpClientFactory factory, Session sessio
                     return text;
         }
         catch (JsonException) { }
+        if (ApiException.IsUnavailableStatus((int)response.StatusCode))
+            return "Sin conexión con el servidor. La operación se puede reintentar cuando vuelva la conexión.";
         return response.StatusCode switch
         {
             System.Net.HttpStatusCode.Forbidden => "No tiene permiso para esta operación.",
