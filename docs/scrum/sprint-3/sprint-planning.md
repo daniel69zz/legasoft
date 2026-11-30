@@ -2,7 +2,7 @@
 
 **Proyecto:** Sistema de Gestión para Farmacéutica (Legasoft)
 **Tablero:** Jira `SCRUM` (PROYECTO-FARMACIA) · Sprint 3 (id 3)
-**Sprint:** del sábado 28 de noviembre al viernes 11 de diciembre de 2026 (2 semanas, 10 días hábiles)
+**Sprint:** del lunes 16 al lunes 30 de noviembre de 2026 (2 semanas, 10 días hábiles)
 **Documentos de entrada:** Product Backlog en Jira, revisión del Sprint 2 (`docs/scrum/sprint-2/`), SRS v2 (`docs/srs/requisitos.md`), Documento 3 (C4 y ADR-001 a ADR-008)
 
 ## Asistentes
