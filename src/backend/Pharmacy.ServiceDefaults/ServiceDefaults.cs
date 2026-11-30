@@ -6,6 +6,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
+using Microsoft.Extensions.Logging;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi.Models;
 using Pharmacy.Domain.Common;
@@ -37,12 +38,25 @@ public static class ServiceDefaults
     /// </summary>
     public static WebApplicationBuilder AddServiceDefaults(this WebApplicationBuilder builder)
     {
-        builder.Host.UseSerilog((context, config) => config
-            .ReadFrom.Configuration(context.Configuration)
-            .Enrich.FromLogContext()
-            .Enrich.WithProperty("Service", context.HostingEnvironment.ApplicationName)
-            .WriteTo.Console(outputTemplate:
-                "[{Timestamp:HH:mm:ss} {Level:u3}] {Service} {CorrelationId} {Message:lj}{NewLine}{Exception}"));
+        builder.Host.UseSerilog((context, config) =>
+        {
+            var service = context.HostingEnvironment.ApplicationName;
+            config
+                .ReadFrom.Configuration(context.Configuration)
+                .Enrich.FromLogContext()
+                .Enrich.WithProperty("Service", service)
+                .WriteTo.Console(outputTemplate:
+                    "[{Timestamp:HH:mm:ss} {Level:u3}] {Service} {CorrelationId} {Message:lj}{NewLine}{Exception}");
+
+            // En el VPS los logs también van a un volumen, para que sobrevivan a cada despliegue:
+            // un archivo por servicio y por día, hasta 20 MB cada uno, y se conservan 14.
+            if (context.Configuration["Logs:Directorio"] is { Length: > 0 } directorio)
+                config.WriteTo.File(Path.Combine(directorio, $"{service.ToLowerInvariant()}-.log"),
+                    rollingInterval: RollingInterval.Day, retainedFileCountLimit: 14,
+                    fileSizeLimitBytes: 20_000_000, rollOnFileSizeLimit: true,
+                    outputTemplate:
+                        "[{Timestamp:yyyy-MM-dd HH:mm:ss.fff zzz} {Level:u3}] {CorrelationId} {Message:lj}{NewLine}{Exception}");
+        }, preserveStaticLogger: true); // cada servicio usa su propio logger, sin compartir el estático
 
         builder.Services.AddProblemDetails();
         builder.Services.AddHealthChecks();
@@ -84,17 +98,32 @@ public static class ServiceDefaults
         app.UseExceptionHandler(errorApp => errorApp.Run(async context =>
         {
             var error = context.Features.Get<Microsoft.AspNetCore.Diagnostics.IExceptionHandlerFeature>()?.Error;
-            var (status, title) = error switch
-            {
-                DomainException => (StatusCodes.Status422UnprocessableEntity, error.Message),
-                FluentValidation.ValidationException v => (StatusCodes.Status400BadRequest,
-                    string.Join(" ", v.Errors.Select(e => e.ErrorMessage))),
-                _ => (StatusCodes.Status500InternalServerError, "Error interno del servicio."),
-            };
+            var (status, title) = error is null ? (StatusCodes.Status500InternalServerError, "Error interno del servicio.")
+                : Rejection(error);
             context.Response.StatusCode = status;
             await Results.Problem(title: title, statusCode: status).ExecuteAsync(context);
         }));
         app.UseSerilogRequestLogging();
+        // Una regla de negocio que rechaza la petición (por ejemplo, un rango de fechas invertido) es un
+        // error del usuario, no del servicio: se responde 422 o 400 y queda como advertencia, sin el
+        // registro de error y la traza que dejaría el manejador de excepciones.
+        app.Use(async (context, next) =>
+        {
+            try
+            {
+                await next();
+            }
+            catch (Exception error) when (!context.Response.HasStarted &&
+                                          error is DomainException or FluentValidation.ValidationException)
+            {
+                var (status, title) = Rejection(error);
+                context.RequestServices.GetRequiredService<ILoggerFactory>().CreateLogger("Pharmacy.Reglas")
+                    .LogWarning("{Method} {Path} rechazada ({Status}): {Reason}", context.Request.Method,
+                        context.Request.Path.Value, status, title);
+                context.Response.StatusCode = status;
+                await Results.Problem(title: title, statusCode: status).ExecuteAsync(context);
+            }
+        });
         app.UseAuthentication();
         app.UseAuthorization();
         app.MapHealthChecks("/health");
@@ -151,6 +180,16 @@ public static class ServiceDefaults
                     .UseSnakeCaseNamingConvention();
         });
     }
+
+    /// <summary>Código y mensaje de respuesta para una excepción: 422 si viola una regla de negocio, 400 si la
+    /// entrada no es válida y 500 en cualquier otro caso.</summary>
+    private static (int Status, string Title) Rejection(Exception error) => error switch
+    {
+        DomainException => (StatusCodes.Status422UnprocessableEntity, error.Message),
+        FluentValidation.ValidationException v => (StatusCodes.Status400BadRequest,
+            string.Join(" ", v.Errors.Select(e => e.ErrorMessage))),
+        _ => (StatusCodes.Status500InternalServerError, "Error interno del servicio."),
+    };
 
     /// <summary>
     /// Aplica las migraciones EF Core pendientes del servicio (carpeta Migrations) y luego la
