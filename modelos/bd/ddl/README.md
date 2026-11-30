@@ -18,6 +18,9 @@ migraciones EF Core:
 | Publicar en la base | Cada servicio aplica sus migraciones pendientes al arrancar (`MigrateAsync`) |
 | Historial de versiones del esquema | Tabla `__ef_migrations_history` de cada servicio y el historial de Git |
 
+Además, [`../sqlserver/`](../sqlserver/README.md) tiene el mismo esquema como proyecto
+`.sqlproj` de SQL Server 2022, que compila a un `.dacpac`.
+
 ## Scripts
 
 Se ejecutan en este orden sobre una base vacía:

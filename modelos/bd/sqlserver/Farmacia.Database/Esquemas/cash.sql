@@ -1,0 +1,2 @@
+CREATE SCHEMA [cash] AUTHORIZATION [dbo];
+GO
