@@ -18,7 +18,7 @@ Para entender de qué trata cada grupo de tablas, con ejemplos del negocio, lee
 | Servicio | Schemas | Migración | Historial |
 | --- | --- | --- | --- |
 | Identity Service | `identity` | `Inicial`, `AdministradorEnEquiposAutorizados` (SCRUM-127) | `identity.__ef_migrations_history` |
-| Business Service | `inventory`, `sales`, `cash`, `audit` | `Inicial`, `Proveedores` (SCRUM-18), `ComprasYRecepcion` (SCRUM-19), `ParametrosOperativos` (SCRUM-130), `PreciosDeProveedores` (SCRUM-124), `EntregaDeCaja` (SCRUM-126) | `inventory.__ef_migrations_history` |
+| Business Service | `inventory`, `sales`, `cash`, `audit` | `Inicial`, `Proveedores` (SCRUM-18), `ComprasYRecepcion` (SCRUM-19), `ParametrosOperativos` (SCRUM-130), `PreciosDeProveedores` (SCRUM-124), `EntregaDeCaja` (SCRUM-126), `Sprint3` | `inventory.__ef_migrations_history` |
 | Sync Service | `sync` | `src/backend/Sync.Api/Migrations/*_Inicial.cs` | `sync.__ef_migrations_history` |
 
 Cada servicio aplica sus migraciones pendientes al arrancar (`MigrateAsync` en
@@ -28,6 +28,10 @@ Cada servicio aplica sus migraciones pendientes al arrancar (`MigrateAsync` en
 dotnet tool install -g dotnet-ef --version 8.0.11
 dotnet ef migrations add <Nombre> -p src/backend/Business.Api -o Migrations
 ```
+
+El esquema completo en SQL (tablas, PK/FK e índices), generado desde estas migraciones,
+está en [`ddl/`](ddl/README.md). Esa carpeta cumple el papel de un proyecto `.sqlproj`
+de SQL Server y se regenera con `./modelos/bd/ddl/generar.sh` después de cada migración.
 
 Los servicios no comparten tablas: se comunican por API. Por eso las relaciones
 entre schemas (por ejemplo, `sales.sale_lines.product_id` → `inventory.products`)
