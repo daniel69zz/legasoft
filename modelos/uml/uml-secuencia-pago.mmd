@@ -1,0 +1,61 @@
+%% LGS-MOD-UML-3B · Secuencia: cobro en efectivo, cálculo de cambio y registro en caja (HU-12, HU-25, HU-27, HU-14)
+%% Regenerar: ver modelos/uml/README.md
+sequenceDiagram
+    autonumber
+    actor C as Cajero
+    participant POS as PosViewModel<br/>(Desktop)
+    participant H as RegisterSaleHandler
+    participant DP as DiscountPolicy
+    participant RX as Prescription
+    participant S as Sale
+    participant CS as CashSession
+    participant DB as SQLite local
+    participant R as Receipts
+
+    C->>POS: ingresa el efectivo recibido
+    POS->>POS: TotalToPay = total − descuento
+    alt efectivo menor al total
+        POS-->>C: muestra "Faltan Bs X" (Missing)
+    else efectivo suficiente
+        POS-->>C: muestra el cambio (ChangePreview)
+    end
+    C->>POS: Confirmar cobro
+    POS->>+H: HandleAsync(RegisterSaleCommand)
+    opt hay descuento
+        H->>H: RolePermissions.Has(rol, Descuentos)
+        alt el rol no autoriza descuentos
+            H-->>POS: DomainException (RF-096)
+        end
+        H->>DP: EnsureWithinLimit(descuento, subtotal, máximo %)
+        DP-->>H: dentro del máximo configurado
+        H->>S: ApplyDiscount(monto, autorizadoPor)
+    end
+    opt la venta incluye medicamentos con receta
+        H->>RX: Prescription.Create(número, médico, paciente, fecha, hoy)
+        alt receta incompleta o con más de 30 días
+            RX-->>H: DomainException
+            H-->>POS: error de receta (RF-091)
+        end
+        RX-->>H: receta válida
+    end
+    H->>+S: Complete(efectivo recibido, receta)
+    alt efectivo menor al total
+        S-->>H: DomainException "faltan Bs X"
+        H-->>POS: error, la venta no se guarda
+    end
+    S->>S: Change = efectivo − total
+    S->>S: Status = Completada
+    S-->>-H: venta completada
+    H->>+CS: RegisterSale(venta, total, cajero, ahora)
+    CS->>CS: agrega CashMovement (Venta)
+    CS-->>-H: ExpectedAmount actualizado
+    H->>DB: SaveChangesAsync() (venta, caja y Outbox)
+    H-->>-POS: SaleReceipt (total, efectivo, cambio)
+    POS->>R: Receipts.Text(empresa, recibo)
+    R-->>POS: recibo interno
+    POS-->>C: muestra el recibo y el cambio a entregar
+    opt descargar el recibo (HU-14)
+        C->>POS: Descargar recibo
+        POS->>R: Receipts.Pdf(empresa, recibo)
+        R-->>POS: recibo-PUESTO-01-000123.pdf
+    end
