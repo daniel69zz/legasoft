@@ -133,8 +133,8 @@ Es el primero en tomar las adicionales (SCRUM-32 y SCRUM-33).
 
 | Semana | Foco |
 | --- | --- |
-| 1 (30 nov – 4 dic) | Cierre de las 7 historias cubiertas; stock compartido entre puestos (SCRUM-35); TLS en Cloudflare (SCRUM-14); respaldo diario (SCRUM-41); auditoría del cajero rechazado (SCRUM-11); reportes por rango (SCRUM-31); faltante en el cobro (SCRUM-22) |
-| 2 (7 – 11 dic) | Respaldo y recuperación desde la app (SCRUM-36); bitácora inalterable (SCRUM-13); cierre diario y PDF (SCRUM-31); arqueo (SCRUM-25); prueba de corte (SCRUM-39); adicionales en orden |
+| 1 (16 – 20 nov) | Cierre de las 7 historias cubiertas; stock compartido entre puestos (SCRUM-35); TLS en Cloudflare (SCRUM-14); respaldo diario (SCRUM-41); auditoría del cajero rechazado (SCRUM-11); reportes por rango (SCRUM-31); faltante en el cobro (SCRUM-22) |
+| 2 (23 – 30 nov) | Respaldo y recuperación desde la app (SCRUM-36); bitácora inalterable (SCRUM-13); cierre diario y PDF (SCRUM-31); arqueo (SCRUM-25); prueba de corte (SCRUM-39); adicionales en orden |
 
 **Camino crítico:** SCRUM-41 (respaldo diario en el VPS) → SCRUM-36 (recuperación
 desde la app). La recuperación usa los respaldos que genera el script diario. Si
@@ -203,4 +203,4 @@ El equipo se compromete con el **objetivo del sprint** y con **30 SP** (SCRUM-35
 
 | Fecha | Cambio | Efecto en el compromiso |
 | --- | --- | --- |
-| | | |
+| 30/11/2026 | Las fechas del sprint se ajustaron al 16–30 de noviembre, en Jira y en este documento | Ninguno: mismo objetivo y mismo compromiso de 30 SP |
