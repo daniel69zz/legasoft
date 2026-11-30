@@ -81,6 +81,30 @@ Si otro proyecto ya usa el puerto 5433 o 5100, cambie `POSTGRES_PORT` o
 quedó el volumen anterior `pgdata` (creado antes de las migraciones), puede
 borrarse con `docker volume rm farmacia_pgdata`.
 
+### Conectar un puesto al servidor de producción
+
+El backend desplegado está en <https://farmacia.bell7738.com> (TLS 1.2 o superior,
+`deploy/vps/nginx-farmacia.conf`). Para usarlo desde un puesto:
+
+```sh
+dotnet run --project src/frontend/Pharmacy.Desktop -- \
+  --Desktop:GatewayUrl=https://farmacia.bell7738.com \
+  --Desktop:DatabasePath="$HOME/Library/Application Support/LegasoftFarmacia/puesto-01-produccion.db"
+```
+
+`GatewayUrl` elige el servidor, pero el archivo de la base local sale del puesto
+(`DeviceId`): sin `DatabasePath`, desarrollo y producción comparten
+`puesto-01.db`. Esa base guarda la cola de eventos (`sync_outbox`), las versiones
+ya descargadas y la caja abierta del servidor con el que trabajó, así que al
+cambiar de backend sin separarla se mezclan datos: eventos que no llegan,
+versiones que saltan cambios y turnos de caja que el otro servidor no conoce.
+Usa siempre un archivo por entorno (`puesto-01-produccion.db`, `puesto-01-local.db`).
+En Windows, la carpeta equivalente es `%LOCALAPPDATA%\LegasoftFarmacia`.
+
+Para un segundo puesto (por ejemplo otra caja en la misma farmacia) agregue
+`--Desktop:DeviceId=PUESTO-02` y su propio archivo (`puesto-02-produccion.db`).
+Los dos comparten el stock a través del servidor (SCRUM-35).
+
 ### Demostración sugerida
 
 1. Ingresar como `cajero1`, abrir caja con Bs 200 y vender 130 tabletas de
