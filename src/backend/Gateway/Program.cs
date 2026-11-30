@@ -5,8 +5,16 @@ using Serilog;
 // API Gateway (Documento 3, C2): enruta a los servicios, limita solicitudes y
 // propaga el identificador de correlación. Los endpoints /internal no se exponen.
 var builder = WebApplication.CreateBuilder(args);
-builder.Host.UseSerilog((context, config) => config.ReadFrom.Configuration(context.Configuration)
-    .WriteTo.Console(outputTemplate: "[{Timestamp:HH:mm:ss} {Level:u3}] Gateway {Message:lj}{NewLine}{Exception}"));
+builder.Host.UseSerilog((context, config) =>
+{
+    config.ReadFrom.Configuration(context.Configuration)
+        .WriteTo.Console(outputTemplate: "[{Timestamp:HH:mm:ss} {Level:u3}] Gateway {Message:lj}{NewLine}{Exception}");
+    // En el VPS también a un archivo por día en el volumen de logs (igual que los servicios).
+    if (context.Configuration["Logs:Directorio"] is { Length: > 0 } directorio)
+        config.WriteTo.File(Path.Combine(directorio, "gateway-.log"), rollingInterval: RollingInterval.Day,
+            retainedFileCountLimit: 14, fileSizeLimitBytes: 20_000_000, rollOnFileSizeLimit: true,
+            outputTemplate: "[{Timestamp:yyyy-MM-dd HH:mm:ss.fff zzz} {Level:u3}] {Message:lj}{NewLine}{Exception}");
+});
 
 // SCRUM-100 · HU-T02.2 (RNF-003): si el Gateway publica HTTPS directamente, solo acepta TLS 1.2 o superior. En el VPS
 // el TLS lo termina el nginx del servidor (deploy/vps/nginx-farmacia.conf) con la misma restricción.

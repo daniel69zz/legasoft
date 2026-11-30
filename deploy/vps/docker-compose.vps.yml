@@ -3,14 +3,41 @@
 # SCRUM-100 · HU-T02.2: el nginx del servidor publica el Gateway con HTTPS (TLS 1.2+):
 # deploy/vps/nginx-farmacia.conf.
 #   docker compose -p farmacia -f docker-compose.yml -f deploy/vps/docker-compose.vps.yml up -d
+
+# Logs de Docker con rotación: hasta 5 archivos de 10 MB por contenedor (antes crecían sin límite).
+x-logging: &logging
+  driver: json-file
+  options: { max-size: "10m", max-file: "5" }
+
+# Gateway, Identity, Business y Sync escriben además en el volumen "logs" (un archivo por servicio y por día,
+# 14 días), que sobrevive a cada despliegue: /var/lib/docker/volumes/farmacia_logs/_data.
+x-logs-en-volumen: &logs-en-volumen
+  logging: *logging
+  environment:
+    Logs__Directorio: /logs
+  volumes:
+    - logs:/logs
+
 services:
   postgres:
     restart: unless-stopped
     ports: !reset []
+    logging: *logging
+
+  identity: *logs-en-volumen
+  business: *logs-en-volumen
+  sync: *logs-en-volumen
+  notification:
+    logging: *logging
 
   gateway:
+    <<: *logs-en-volumen
     ports: !override ["127.0.0.1:${GATEWAY_PORT:-5100}:8080"]
 
   mailpit:
     restart: unless-stopped
     ports: !override ["127.0.0.1:${MAILPIT_PORT:-8025}:8025"]
+    logging: *logging
+
+volumes:
+  logs:
