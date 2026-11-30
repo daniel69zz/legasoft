@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.Build.Sql/1.0.0">
+  <!-- Proyecto de base de datos de SQL Server 2022 equivalente al esquema PostgreSQL del sistema.
+       Compila a Farmacia.Database.dacpac: dotnet build modelos/bd/sqlserver/Farmacia.Database -->
+  <PropertyGroup>
+    <Name>Farmacia.Database</Name>
+    <DSP>Microsoft.Data.Tools.Schema.Sql.Sql160DatabaseSchemaProvider</DSP>
+    <ModelCollation>1033, CI</ModelCollation>
+    <DefaultCollation>Modern_Spanish_CI_AS</DefaultCollation>
+  </PropertyGroup>
+</Project>
