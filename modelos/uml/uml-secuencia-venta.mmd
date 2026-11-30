@@ -1,0 +1,58 @@
+%% LGS-MOD-UML-3A · Secuencia: registrar una venta y sincronizarla (HU-11, HU-07, HU-22)
+%% Regenerar: ver modelos/uml/README.md
+sequenceDiagram
+    autonumber
+    actor C as Cajero
+    participant POS as PosViewModel<br/>(Desktop)
+    participant H as RegisterSaleHandler
+    participant CR as ICashRepository
+    participant CAT as ICatalogRepository
+    participant F as FefoAllocator
+    participant S as Sale
+    participant DB as SQLite local<br/>(IUnitOfWork + Outbox)
+    participant W as SyncWorker
+    participant GW as API Gateway<br/>(YARP)
+    participant SY as Sync Service
+    participant BS as Business Service
+    participant PG as PostgreSQL
+
+    C->>POS: busca y agrega productos al carrito
+    C->>POS: Cobrar (efectivo recibido)
+    POS->>+H: HandleAsync(RegisterSaleCommand)
+    H->>CR: GetOpenAsync(deviceId)
+    alt no hay caja abierta
+        CR-->>H: null
+        H-->>POS: DomainException "Abra la caja antes de registrar ventas"
+    end
+    CR-->>H: CashSession abierta
+    H->>CAT: GetProductsAsync(ids) y GetLotsAsync(ids)
+    CAT-->>H: productos y lotes
+    H->>S: Sale.Start(id, número, puesto, cajero, caja)
+    loop por cada producto del carrito
+        H->>F: Allocate(lotes, cantidad, hoy)
+        F-->>H: lotes no vencidos, el que vence primero (FEFO)
+        H->>S: AddLine(producto, asignaciones)
+    end
+    H->>S: Complete(efectivo, receta)
+    Note over S: ver secuencia de cobro (LGS-MOD-UML-3B)
+    loop por cada línea
+        H->>CAT: AddMovement(Venta, −cantidad, lote)
+    end
+    H->>CR: session.RegisterSale(venta, total)
+    H->>DB: Add(venta) y Outbox.Add(SaleCreated)
+    H->>DB: SaveChangesAsync()
+    Note over DB: venta, stock, caja y Outbox<br/>en una sola transacción
+    H-->>-POS: SaleReceipt
+    POS-->>C: recibo con total y cambio
+
+    Note over W,PG: en segundo plano, cuando hay conexión
+    W->>DB: lee mensajes pendientes del Outbox
+    W->>+GW: POST /sync/push (JWT del puesto)
+    GW->>+SY: reenvía el lote
+    SY->>SY: descarta eventId ya recibidos (idempotencia)
+    SY->>+BS: POST /internal/events (X-Internal-Key)
+    BS->>PG: guarda la venta y descuenta el lote
+    BS-->>-SY: aplicado
+    SY-->>-GW: Accepted por evento
+    GW-->>-W: PushResponse
+    W->>DB: marca los mensajes como enviados

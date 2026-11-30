@@ -1,0 +1,252 @@
+%% LGS-MOD-UML-2 · Diagrama de clases del dominio (src/shared/Pharmacy.Domain)
+%% Regenerar: ver modelos/uml/README.md
+classDiagram
+    direction LR
+
+    %% ---------- Catálogo e inventario ----------
+    class Product {
+        +Guid Id
+        +string Code
+        +string Name
+        +string ActiveIngredient
+        +string Concentration
+        +string Presentation
+        +bool RequiresPrescription
+        +decimal SalePrice
+        +int MinimumStock
+        +bool IsActive
+        +ChangePrice(newPrice, now) void
+        +SetActive(active, now) void
+        +UpdateDetails(...) void
+        +Matches(term) bool
+    }
+    class Lot {
+        +Guid Id
+        +Guid ProductId
+        +string LotNumber
+        +DateOnly ExpirationDate
+        +int Quantity
+        +IsExpired(today) bool
+        +DaysToExpire(today) int
+        +Withdraw(quantity, today) void
+        +Increase(quantity) void
+    }
+    class StockMovement {
+        +Guid Id
+        +Guid ProductId
+        +Guid LotId
+        +StockMovementType Type
+        +int Quantity
+        +string Reason
+        +string UserName
+        +DateTimeOffset OccurredAt
+        +IsManual(type)$ bool
+    }
+    class FefoAllocator {
+        <<static>>
+        +Allocate(lots, quantity, today)$ List~LotAllocation~
+        +SellableStock(lots, today)$ int
+    }
+    class LotAllocation {
+        <<record>>
+        +Lot Lot
+        +int Quantity
+    }
+    class StockMovementType {
+        <<enumeration>>
+        Venta
+        Compra
+        Ajuste
+        Retiro
+        Entrada
+        Salida
+    }
+
+    %% ---------- Ventas ----------
+    class Sale {
+        +Guid Id
+        +string ReceiptNumber
+        +string DeviceId
+        +string CashierName
+        +Guid CashSessionId
+        +SaleStatus Status
+        +decimal Discount
+        +decimal CashReceived
+        +decimal Change
+        +string CustomerName
+        +string CustomerTaxId
+        +decimal Subtotal
+        +decimal Total
+        +bool RequiresPrescription
+        +Start(id, receiptNumber, deviceId, cashier, sessionId, now)$ Sale
+        +AddLine(product, allocations) void
+        +ApplyDiscount(amount, authorizedBy) void
+        +SetCustomer(name, taxId) void
+        +Complete(cashReceived, prescription) void
+        +MissingFor(cashReceived) decimal
+        +Void(reason, userName, now) void
+    }
+    class SaleLine {
+        +Guid Id
+        +Guid ProductId
+        +string ProductName
+        +Guid LotId
+        +string LotNumber
+        +int Quantity
+        +decimal UnitPrice
+        +decimal Subtotal
+    }
+    class Prescription {
+        <<record>>
+        +string Number
+        +string Doctor
+        +string Patient
+        +DateOnly IssuedOn
+        +int ValidityDays = 30$
+        +Create(number, doctor, patient, issuedOn, today)$ Prescription
+    }
+    class DiscountPolicy {
+        <<static>>
+        +int DefaultMaxPercent = 20$
+        +EnsureWithinLimit(discount, subtotal, maxPercent)$ void
+    }
+    class SaleStatus {
+        <<enumeration>>
+        EnCurso
+        Completada
+        Anulada
+    }
+
+    %% ---------- Caja ----------
+    class CashSession {
+        +Guid Id
+        +string DeviceId
+        +string CashierName
+        +decimal OpeningAmount
+        +CashSessionStatus Status
+        +decimal? CountedAmount
+        +string HandoverTo
+        +decimal ExpectedAmount
+        +decimal? Difference
+        +Open(id, deviceId, cashier, openingAmount, now)$ CashSession
+        +RegisterSale(saleId, amount, userName, now) CashMovement
+        +RegisterSaleVoid(saleId, amount, reason, userName, now) CashMovement
+        +RegisterExpense(amount, reason, category, userName, now) CashMovement
+        +RegisterArqueo(count, note, userName, now) CashArqueo
+        +Close(count, justification, now) void
+        +RequestHandover(incomingCashier) void
+        +ConfirmHandover(incomingCashier, receivedAmount, agrees, now) void
+    }
+    class CashMovement {
+        +Guid Id
+        +CashMovementType Type
+        +decimal Amount
+        +string Reason
+        +string Category
+        +Guid? SaleId
+        +decimal SignedAmount
+    }
+    class CashArqueo {
+        +Guid Id
+        +decimal ExpectedAmount
+        +decimal CountedAmount
+        +string Note
+        +decimal Difference
+    }
+    class CashCount {
+        +IReadOnlyDictionary~decimal,int~ Units
+        +decimal Total
+    }
+    class CashSessionStatus {
+        <<enumeration>>
+        Abierta
+        Cerrada
+        EntregaPendiente
+        Entregada
+    }
+    class CashMovementType {
+        <<enumeration>>
+        Venta
+        Egreso
+        AnulacionVenta
+    }
+
+    %% ---------- Compras y proveedores ----------
+    class Supplier {
+        +Guid Id
+        +string TaxId
+        +string Name
+        +string ContactName
+        +string Phone
+        +bool IsActive
+        +Update(...) void
+        +SetActive(active, now) void
+    }
+    class Purchase {
+        +Guid Id
+        +string Number
+        +Guid SupplierId
+        +PurchaseStatus Status
+        +decimal Total
+        +decimal ReceivedTotal
+        +Create(id, number, supplier, createdBy, now)$ Purchase
+        +AddLine(product, quantity, unitCost) void
+        +Receive(items, userName, now) List~ReceivedLot~
+    }
+    class PurchaseLine {
+        +Guid Id
+        +Guid ProductId
+        +int Quantity
+        +decimal UnitCost
+        +int ReceivedQuantity
+        +int DamagedQuantity
+        +string LotNumber
+        +DateOnly? ExpirationDate
+        +int MissingQuantity
+    }
+    class SupplierPrice {
+        +Guid Id
+        +Guid SupplierId
+        +Guid ProductId
+        +decimal Price
+        +DateTimeOffset RegisteredAt
+        +Current(prices)$ List~SupplierPrice~
+        +Compare(prices, productId, suppliers)$ List~SupplierPrice~
+    }
+    class PurchaseStatus {
+        <<enumeration>>
+        Pendiente
+        Recibida
+    }
+
+    %% ---------- Relaciones ----------
+    Product "1" -- "0..*" Lot : tiene
+    Lot "1" -- "0..*" StockMovement : registra
+    StockMovement --> StockMovementType
+    FefoAllocator ..> Lot : ordena por vencimiento
+    FefoAllocator ..> LotAllocation : crea
+    LotAllocation --> Lot
+
+    Sale "1" *-- "1..*" SaleLine : contiene
+    SaleLine --> "1" Product
+    SaleLine --> "1" Lot : sale del lote
+    Sale --> "0..1" Prescription : receta
+    Sale ..> DiscountPolicy : valida descuento
+    Sale ..> LotAllocation : usa
+    Sale --> SaleStatus
+
+    CashSession "1" *-- "0..*" CashMovement : movimientos
+    CashSession "1" *-- "0..*" CashArqueo : arqueos
+    CashSession ..> CashCount : cuenta por denominación
+    CashSession --> CashSessionStatus
+    CashMovement --> CashMovementType
+    CashMovement --> "0..1" Sale : cobro o anulación
+    Sale "0..*" --> "1" CashSession : se cobra en
+
+    Supplier "1" -- "0..*" Purchase : provee
+    Purchase "1" *-- "1..*" PurchaseLine : contiene
+    Purchase --> PurchaseStatus
+    PurchaseLine --> "1" Product
+    PurchaseLine ..> Lot : al recibir crea
+    Supplier "1" -- "0..*" SupplierPrice : ofrece
+    SupplierPrice --> "1" Product

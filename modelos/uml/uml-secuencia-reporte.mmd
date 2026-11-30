@@ -1,0 +1,42 @@
+%% LGS-MOD-UML-3C · Secuencia: exportar el reporte del período a Excel (HU-18, HU-18.1)
+%% Regenerar: ver modelos/uml/README.md
+sequenceDiagram
+    autonumber
+    actor K as Contadora
+    participant RV as ReportsViewModel<br/>(Desktop)
+    participant API as ApiClient
+    participant GW as API Gateway<br/>(YARP)
+    participant BS as Business Service<br/>(ReportingEndpoints)
+    participant PG as PostgreSQL
+    participant X as XlsxWriter
+
+    K->>RV: elige el período (desde, hasta)
+    K->>RV: Exportar a Excel
+    RV->>+API: ExportAsync(desde, hasta)
+    alt la sesión no tiene conexión con el servidor
+        API-->>RV: ApiException 401
+        RV-->>K: "Sin conexión con el servidor"
+    end
+    API->>+GW: GET /api/reports/export?from&to (Bearer JWT)
+    GW->>GW: valida el JWT
+    GW->>+BS: reenvía la solicitud
+    BS->>BS: RequirePermission(Reportes)
+    alt el rol no tiene permiso de Reportes
+        BS-->>GW: 403 Forbidden
+        GW-->>API: 403
+        API-->>RV: ApiException 403
+        RV-->>K: "No tiene permiso"
+    end
+    BS->>BS: Period(desde, hasta)
+    BS->>+PG: ventas, egresos y cierres de caja del período
+    PG-->>-BS: filas
+    BS->>+X: Write(hojas)
+    X-->>-BS: archivo .xlsx
+    opt el período no tiene movimientos
+        BS->>BS: cabecera X-Export-Empty: true
+    end
+    BS-->>-GW: 200 farmacia-AAAAMMDD-AAAAMMDD.xlsx
+    GW-->>-API: archivo
+    API-->>-RV: ExportFile(contenido, nombre, vacío)
+    RV->>RV: File.WriteAllBytesAsync(carpeta de exportación, archivo)
+    RV-->>K: ruta del Excel guardado (o aviso de período vacío)
