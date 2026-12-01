@@ -94,8 +94,16 @@ public static class InvoicePdf
             pdf.Text($"{"Subtotal",-67} {i.Subtotal,11:N2}", 9, mono: true);
             pdf.Text($"{"Descuento",-67} {i.Discount,11:N2}", 9, mono: true);
         }
-        pdf.Text($"{"TOTAL Bs",-67} {i.Total,11:N2}", 10, mono: true).Space(12)
-            .Text("Comprobante interno de la farmacia. No se envía a Impuestos Nacionales.", 8);
+        pdf.Text($"{"TOTAL Bs",-67} {i.Total,11:N2}", 10, mono: true).Rule();
+        // Impuestos simulados: se calculan como en Bolivia, pero no se declaran ni cambian el total.
+        var t = i.Taxes;
+        pdf.Text("Impuestos (cálculo simulado):", 9, bold: true)
+            .Text($"{"Importe base (incluye IVA)",-67} {t.TaxBase,11:N2}", 9, mono: true)
+            .Text($"{"IVA 13 % incluido en el precio",-67} {t.Iva,11:N2}", 9, mono: true)
+            .Text($"{"Importe sin IVA",-67} {t.NetOfIva,11:N2}", 9, mono: true)
+            .Text($"{"IT 3 % a cargo de la farmacia (no se cobra al cliente)",-67} {t.It,11:N2}", 9, mono: true)
+            .Space(12)
+            .Text("Comprobante interno de la farmacia. Los impuestos son simulados y no se envían a Impuestos Nacionales.", 8);
         return pdf.Build();
     }
 

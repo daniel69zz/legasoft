@@ -96,6 +96,9 @@ public sealed record InvoiceDto(int Number, Guid SaleId, string ReceiptNumber, D
     decimal Subtotal, decimal Discount, decimal Total, CompanyProfileDto Company)
 {
     public const string Legend = "DOCUMENTO SIN VALIDEZ FISCAL · No válido para crédito fiscal";
+
+    /// <summary>IVA (13 %, incluido en el precio) e IT (3 %, a cargo de la farmacia), calculados de forma simulada.</summary>
+    public Pharmacy.Domain.Sales.TaxBreakdown Taxes => Pharmacy.Domain.Sales.SimulatedTaxes.Calculate(Total);
 }
 
 /// <summary>SCRUM-36 · HU-23 (RF-082, RF-083): respaldo de la información del negocio.</summary>
