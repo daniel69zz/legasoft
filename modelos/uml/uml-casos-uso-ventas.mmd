@@ -1,0 +1,32 @@
+%%{init: {"flowchart": {"wrappingWidth": 420, "subGraphTitleMargin": {"top": 8, "bottom": 60}}}}%%
+%% LGS-MOD-UML-1A · Casos de uso: ventas y caja
+%% Regenerar: ver modelos/uml/README.md
+flowchart LR
+    classDef actor fill:#ffffff,stroke:#1f4e79,stroke-width:2px,color:#1f4e79,font-weight:bold;
+    classDef cu fill:#deebf7,stroke:#2e75b6,color:#1a1a1a;
+    classDef inc fill:#f2f2f2,stroke:#7f7f7f,color:#404040;
+    CAJ(["👤 Cajero"]):::actor
+    CON(["👤 Contadora"]):::actor
+    subgraph SIS["Sistema de Gestión para Farmacéutica · ventas y caja"]
+        direction TB
+        CU02(["CU-02 Abrir, arquear y cerrar caja"]):::cu
+        CU03(["CU-03 Entregar caja a otro cajero"]):::cu
+        CU04(["CU-04 Registrar venta en efectivo"]):::cu
+        CU05(["CU-05 Anular venta con motivo"]):::cu
+        CU06(["CU-06 Emitir recibo o factura simulada"]):::cu
+        CU07(["CU-07 Registrar clientes"]):::cu
+        CU08(["CU-08 Aplicar descuento autorizado"]):::cu
+        CU21(["CU-21 Sincronizar el puesto"]):::cu
+        INC1(["Validar receta"]):::inc
+        INC2(["Asignar lotes FEFO"]):::inc
+    end
+    FAR(["👤 Farmacéutico"]):::actor
+    GER(["👤 Gerente General"]):::actor
+    CAJ --- CU02 & CU03 & CU04 & CU05 & CU06 & CU07 & CU21
+    CON --- CU02
+    CU04 & CU07 & CU08 --- FAR
+    CU08 --- GER
+    CU04 -. «include» .-> INC1
+    CU04 -. «include» .-> INC2
+    CU08 -. «extend» .-> CU04
+    CU06 -. «extend» .-> CU04

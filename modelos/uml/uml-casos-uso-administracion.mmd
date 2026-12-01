@@ -1,0 +1,27 @@
+%%{init: {"flowchart": {"wrappingWidth": 420, "subGraphTitleMargin": {"top": 8, "bottom": 60}}}}%%
+%% LGS-MOD-UML-1B · Casos de uso: acceso y administración
+%% Regenerar: ver modelos/uml/README.md
+flowchart LR
+    classDef actor fill:#ffffff,stroke:#1f4e79,stroke-width:2px,color:#1f4e79,font-weight:bold;
+    classDef cu fill:#deebf7,stroke:#2e75b6,color:#1a1a1a;
+    classDef inc fill:#f2f2f2,stroke:#7f7f7f,color:#404040;
+
+    USR(["👤 Cualquier usuario<br/>(los 7 roles)"]):::actor
+    ADM(["👤 Administrador"]):::actor
+
+    subgraph SIS["Sistema de Gestión para Farmacéutica · acceso y administración"]
+        direction TB
+        CU01(["CU-01 Iniciar sesión"]):::cu
+        INC3(["Verificar equipo autorizado"]):::inc
+        INC4(["Registrar asistencia del cajero"]):::inc
+        CU16(["CU-16 Gestionar usuarios y roles"]):::cu
+        CU17(["CU-17 Gestionar proveedores"]):::cu
+        CU18(["CU-18 Configurar parámetros y empresa"]):::cu
+        CU19(["CU-19 Generar y recuperar respaldos"]):::cu
+        CU20(["CU-20 Consultar auditoría"]):::cu
+    end
+
+    USR --- CU01
+    ADM --- CU01 & CU16 & CU17 & CU18 & CU19 & CU20
+    CU01 -. «include» .-> INC3
+    INC4 -. «extend» .-> CU01

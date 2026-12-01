@@ -1,0 +1,27 @@
+%% LGS-MOD-UML-5 · Diagramas de estados (Pharmacy.Domain)
+%% Regenerar: ver modelos/uml/README.md
+stateDiagram-v2
+    direction LR
+    state "Sesión de caja (CashSession)" as Caja {
+        [*] --> Abierta : Abrir caja con monto inicial
+        Abierta --> Abierta : venta, egreso o arqueo
+        Abierta --> Cerrada : Cerrar con conteo por denominación [sin diferencia o con justificación]
+        Cerrada --> EntregaPendiente : Entregar a otro cajero
+        EntregaPendiente --> EntregaPendiente : Confirmar [monto distinto o no conforme]
+        EntregaPendiente --> Entregada : Confirmar [conforme y monto igual]
+        Cerrada --> [*]
+        Entregada --> [*]
+    }
+    state "Venta (Sale)" as Venta {
+        [*] --> EnCurso : Iniciar venta
+        EnCurso --> EnCurso : Agregar línea (FEFO) o aplicar descuento
+        EnCurso --> Completada : Cobrar [efectivo ≥ total y receta válida]
+        Completada --> Anulada : Anular con motivo (stock vuelve al lote)
+        Completada --> [*]
+        Anulada --> [*]
+    }
+    state "Compra (Purchase)" as Compra {
+        [*] --> Pendiente : Registrar compra
+        Pendiente --> Recibida : Confirmar recepción (lotes con vencimiento)
+        Recibida --> [*]
+    }

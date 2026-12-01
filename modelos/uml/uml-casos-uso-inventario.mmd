@@ -1,0 +1,27 @@
+%%{init: {"flowchart": {"wrappingWidth": 420, "subGraphTitleMargin": {"top": 8, "bottom": 60}}}}%%
+%% LGS-MOD-UML-1B · Casos de uso: inventario, compras y reportes
+%% Regenerar: ver modelos/uml/README.md
+flowchart LR
+    classDef actor fill:#ffffff,stroke:#1f4e79,stroke-width:2px,color:#1f4e79,font-weight:bold;
+    classDef cu fill:#deebf7,stroke:#2e75b6,color:#1a1a1a;
+    classDef inc fill:#f2f2f2,stroke:#7f7f7f,color:#404040;
+    FAR(["👤 Farmacéutico"]):::actor
+    ALM(["👤 Encargado de almacén"]):::actor
+    OPE(["👤 Gerente de Operaciones"]):::actor
+    subgraph SIS["Sistema de Gestión para Farmacéutica · inventario, compras y reportes"]
+        direction TB
+        CU09(["CU-09 Mantener catálogo de medicamentos"]):::cu
+        CU10(["CU-10 Consultar inventario y alertas"]):::cu
+        CU11(["CU-11 Ajustar o retirar stock con motivo"]):::cu
+        CU12(["CU-12 Registrar compra y recepción"]):::cu
+        CU13(["CU-13 Comparar precios de proveedores"]):::cu
+        CU14(["CU-14 Consultar reportes y dashboard"]):::cu
+        CU15(["CU-15 Exportar reportes a Excel o PDF"]):::cu
+    end
+    GER(["👤 Gerente General"]):::actor
+    CON(["👤 Contadora"]):::actor
+    FAR --- CU09 & CU10 & CU11
+    ALM --- CU10
+    OPE --- CU09 & CU10 & CU12 & CU13 & CU14
+    CU10 & CU14 --- GER
+    CU14 & CU15 --- CON
