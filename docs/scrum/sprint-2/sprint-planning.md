@@ -2,15 +2,15 @@
 
 **Proyecto:** Sistema de Gestión para Farmacéutica (Legasoft)
 **Tablero:** Jira `SCRUM` (PROYECTO-FARMACIA) · Sprint 2 (id 1)
-**Sprint:** del viernes 13 al viernes 27 de noviembre de 2026 (2 semanas, 10 días hábiles)
+**Sprint:** del lunes 2 al viernes 13 de noviembre de 2026 (2 semanas, 10 días hábiles)
 **Documentos de entrada:** Product Backlog en Jira, revisión y retrospectiva del Sprint 1, SRS v2 (`docs/srs/requisitos.md`), Documento 3 (C4 y ADR-001 a ADR-008)
 
 ## Asistentes
 
 | Integrante | Rol Scrum | Rol técnico |
 | --- | --- | --- |
-| Oziel Rodman Ramos Torrez | Scrum Master / Product Owner delegado | Analista de sistemas |
-| Luis Daniel Rojas Cáceres | Developer | Arquitecto y backend |
+| Oziel Rodman Ramos Torrez | Scrum Master | Analista de sistemas |
+| Luis Daniel Rojas Cáceres | Product Owner y Developer | Arquitectura y backend |
 | Pedro Andrez Condorena Apaza | Developer | Frontend y QA |
 
 ---
@@ -19,7 +19,7 @@
 
 | # | Acción | Responsable |
 | --- | --- | --- |
-| 1 | ✅ Sprint 1 cerrado en Jira (13/11) | Oziel |
+| 1 | ✅ Sprint 1 cerrado (30/10) | Oziel |
 | 2 | ✅ Historias divididas creadas: **SCRUM-101 HU-06.3** (épica SCRUM-6, desde SCRUM-16) y **SCRUM-100 HU-T02.2** (épica SCRUM-5, desde SCRUM-14) | Oziel |
 | 3 | Volver a estimar los SP de SCRUM-16 y SCRUM-14 según el alcance que les queda (la división está comentada en cada historia) | Equipo |
 
@@ -124,8 +124,8 @@ el cliente y revisa los PR del resto del equipo.
 
 | Semana | Foco |
 | --- | --- |
-| 1 (13–20 nov) | TLS (SCRUM-103 a SCRUM-105), proveedores de punta a punta (SCRUM-106, SCRUM-107, SCRUM-109), dominio de compras (SCRUM-110) y API de ajustes (SCRUM-116) |
-| 2 (23–27 nov) | API y pantallas de compra y recepción (SCRUM-111, SCRUM-113, SCRUM-114), bajada de lotes (SCRUM-112), historial del proveedor (SCRUM-108), pantalla de ajustes (SCRUM-117), pruebas y trazabilidad (SCRUM-115, SCRUM-118 a SCRUM-120) |
+| 1 (2–6 nov) | TLS (SCRUM-103 a SCRUM-105), proveedores de punta a punta (SCRUM-106, SCRUM-107, SCRUM-109), dominio de compras (SCRUM-110) y API de ajustes (SCRUM-116) |
+| 2 (9–13 nov) | API y pantallas de compra y recepción (SCRUM-111, SCRUM-113, SCRUM-114), bajada de lotes (SCRUM-112), historial del proveedor (SCRUM-108), pantalla de ajustes (SCRUM-117), pruebas y trazabilidad (SCRUM-115, SCRUM-118 a SCRUM-120) |
 
 **Camino crítico:** SCRUM-110 → SCRUM-111 → SCRUM-112 → SCRUM-114. Si SCRUM-110 se retrasa más de dos días,
 se corta SCRUM-112 y la mercadería recibida solo se vende en el puesto que tiene
@@ -185,8 +185,8 @@ El equipo se compromete con el **objetivo del sprint** y con **16 SP** (SCRUM-10
 
 | Fecha | Cambio | Efecto en el compromiso |
 | --- | --- | --- |
-| 13/11/2026 | SCRUM-3 (integración GitHub–Jira) se descartó por innecesaria y salió del sprint junto con su subtarea SCRUM-102 | 18 → **16 SP** (80 %) |
-| 13/11/2026 | Se incorporaron 11 historias del alcance pendiente (SCRUM-121 a 131, detalle abajo) | +24 SP · **40 SP** en el sprint |
+| 02/11/2026 | SCRUM-3 (integración GitHub–Jira) se descartó por innecesaria y salió del sprint junto con su subtarea SCRUM-102 | 18 → **16 SP** (80 %) |
+| 02/11/2026 | Se incorporaron 11 historias del alcance pendiente (SCRUM-121 a 131, detalle abajo) | +24 SP · **40 SP** en el sprint |
 
 ### 9.1 Historias incorporadas después del planning
 

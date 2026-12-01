@@ -1,6 +1,6 @@
 # Sprint Review — Sprint 3
 
-**Sprint:** 16 al 30 de noviembre de 2026
+**Sprint:** 16 al 27 de noviembre de 2026 · **Revisión:** 27/11/2026
 **Objetivo:** que la farmacia pueda operar con más de una caja y sin miedo a perder datos: el stock coincide entre los puestos, la información se respalda y se puede recuperar, la contadora obtiene sus reportes del período y del cierre diario, y se cierran los huecos de seguridad y auditoría que quedaron de los sprints anteriores.
 
 **Resultado:** objetivo cumplido. Las 28 historias del sprint están en *Finalizado*:
@@ -20,14 +20,14 @@ SCRUM-26 (HU-16).
 
 | Clave | Historia | Responsable | SP | Evidencia |
 | --- | --- | --- | --- | --- |
-| SCRUM-35 | HU-22 Stock compartido entre puestos | Luis | 5 | `Sprint3ApiTests`, `SyncApiTests` · prueba con dos Desktop reales: 168 → venta de 15 en PUESTO-01 → 153 en ambos → venta de 5 sin conexión en PUESTO-02 → 148 en ambos al volver |
+| SCRUM-35 | HU-22 Stock compartido entre puestos | Luis | 5 | `Sprint3ApiTests`, `SyncApiTests` · prueba con dos Desktop reales (repetida en producción el 30/11): 168 → venta de 15 en PUESTO-01 → 153 en ambos → venta de 5 sin conexión en PUESTO-02 → 148 en ambos al volver |
 | SCRUM-36 | HU-23 Respaldo y recuperación | Luis | 5 | `Sprint3ApiTests` · respaldo y recuperación probados sobre PostgreSQL; otros roles reciben 403 |
 | SCRUM-13 | HU-20 Bitácora inalterable | Luis | 2 | Trigger en `audit.entries` que rechaza `UPDATE` y `DELETE` |
 | SCRUM-14 | HU-T02 TLS y bloqueo | Luis | 1 | Bloqueo tras 5 intentos (`IdentityApiTests`) · TLS mínimo 1.2 en Cloudflare: ver pendientes |
 | SCRUM-31 | HU-18 Reportes y cierre diario | Pedro | 8 | Reportes por rango, cierre diario consolidado, Excel y PDF; rango inválido rechazado |
 | SCRUM-25 | HU-15 Arqueo durante el turno | Pedro | 2 | `CashSessionTests` (RF-056) |
 | SCRUM-22 | HU-12 Faltante en el cobro | Pedro | 1 | `SaleTests` · el punto de venta muestra «faltan Bs X» |
-| SCRUM-41 | HU-T06 Respaldo diario | Oziel | 3 | `pg_dump` diario en el VPS con retención; respaldos del 27, 28 y 29/11 verificados |
+| SCRUM-41 | HU-T06 Respaldo diario | Oziel | 3 | `pg_dump` diario en el VPS con retención; primer respaldo programado el 27/11; los del 27, 28 y 29/11 se verificaron el 30/11 |
 | SCRUM-39 | HU-T04 Continuidad sin conexión | Oziel | 2 | `ContinuityTests` · venta, caja e inventario sin conexión y sincronización al volver |
 | SCRUM-11 | HU-03 Intento desde equipo no autorizado | Oziel | 1 | `AdministratorDeviceTests`, `IdentityApiTests` · el intento del cajero queda en auditoría |
 

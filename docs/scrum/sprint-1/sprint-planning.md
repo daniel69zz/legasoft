@@ -2,15 +2,15 @@
 
 **Proyecto:** Sistema de Gestión para Farmacéutica (Legasoft)
 **Tablero:** Jira `SCRUM` (PROYECTO-FARMACIA) · Sprint 1 (id 2)
-**Sprint:** del viernes 2 al viernes 16 de octubre de 2026 (2 semanas, 10 días hábiles)
+**Sprint:** del lunes 19 al viernes 30 de octubre de 2026 (2 semanas, 10 días hábiles)
 **Documentos de entrada:** Product Backlog (SRS v2, matriz de trazabilidad), Documento 3 (C4 y ADR-001 a ADR-008), guía Jira–Scrum–ISO 29148 de la asignatura
 
 ## Asistentes
 
 | Integrante | Rol Scrum | Rol técnico |
 | --- | --- | --- |
-| Oziel Rodman Ramos Torrez | Scrum Master / Product Owner delegado | Analista de sistemas |
-| Luis Daniel Rojas Cáceres | Developer | Arquitecto y backend |
+| Oziel Rodman Ramos Torrez | Scrum Master | Analista de sistemas |
+| Luis Daniel Rojas Cáceres | Product Owner y Developer | Arquitectura y backend |
 | Pedro Andrez Condorena Apaza | Developer | Frontend y QA |
 
 ---
@@ -110,8 +110,8 @@ coordina con el cliente.
 
 | Semana | Foco |
 | --- | --- |
-| 1 (2–9 oct) | Base técnica (SCRUM-70 a 72), login de punta a punta (SCRUM-42, 43), matriz de permisos (SCRUM-44) e integración GitHub–Jira (SCRUM-3) |
-| 2 (12–16 oct) | API y pantalla de usuarios (SCRUM-45, 46), catálogo (SCRUM-48, 49), migraciones y API documentada (SCRUM-73, 56), pruebas con trazabilidad (SCRUM-4, 47, 50, 75) |
+| 1 (19–23 oct) | Base técnica (SCRUM-70 a 72), login de punta a punta (SCRUM-42, 43), matriz de permisos (SCRUM-44) e integración GitHub–Jira (SCRUM-3) |
+| 2 (26–30 oct) | API y pantalla de usuarios (SCRUM-45, 46), catálogo (SCRUM-48, 49), migraciones y API documentada (SCRUM-73, 56), pruebas con trazabilidad (SCRUM-4, 47, 50, 75) |
 
 ## 4. Criterios de aceptación
 
@@ -154,7 +154,7 @@ El equipo se compromete con el **objetivo del sprint** y con **18 SP** (SCRUM-69
 
 ## 8. Cambios posteriores al planning
 
-Esta planificación registra lo acordado el 2 de octubre de 2026. Durante el
+Esta planificación registra lo acordado el 19 de octubre de 2026. Durante el
 sprint hubo tres cambios, todos reflejados en Jira:
 
 | Cambio | Detalle | Efecto en el compromiso |

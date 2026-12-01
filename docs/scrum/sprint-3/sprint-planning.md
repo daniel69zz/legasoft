@@ -2,15 +2,15 @@
 
 **Proyecto:** Sistema de Gestión para Farmacéutica (Legasoft)
 **Tablero:** Jira `SCRUM` (PROYECTO-FARMACIA) · Sprint 3 (id 3)
-**Sprint:** del lunes 16 al lunes 30 de noviembre de 2026 (2 semanas, 10 días hábiles)
+**Sprint:** del lunes 16 al viernes 27 de noviembre de 2026 (2 semanas, 10 días hábiles)
 **Documentos de entrada:** Product Backlog en Jira, revisión del Sprint 2 (`docs/scrum/sprint-2/`), SRS v2 (`docs/srs/requisitos.md`), Documento 3 (C4 y ADR-001 a ADR-008)
 
 ## Asistentes
 
 | Integrante | Rol Scrum | Rol técnico |
 | --- | --- | --- |
-| Oziel Rodman Ramos Torrez | Scrum Master / Product Owner delegado | Analista de sistemas |
-| Luis Daniel Rojas Cáceres | Developer | Arquitecto y backend |
+| Oziel Rodman Ramos Torrez | Scrum Master | Analista de sistemas |
+| Luis Daniel Rojas Cáceres | Product Owner y Developer | Arquitectura y backend |
 | Pedro Andrez Condorena Apaza | Developer | Frontend y QA |
 
 ---
@@ -19,7 +19,7 @@
 
 | # | Acción | Responsable |
 | --- | --- | --- |
-| 1 | ✅ Sprint 2 cerrado en Jira (27/11) con las 15 historias en *Finalizado* | Oziel |
+| 1 | ✅ Sprint 2 cerrado (13/11) con las 15 historias en *Finalizado* | Oziel |
 | 2 | ✅ Sprint 3 creado e iniciado con las 28 historias del SRS que seguían en *Por hacer* | Oziel |
 | 3 | ✅ Responsable asignado a cada historia en Jira | Oziel |
 | 4 | ✅ Revisión de cada historia contra el código: qué requisitos ya cubren las historias divididas de los sprints 1 y 2 y qué falta (sección 2) | Equipo |
@@ -134,7 +134,7 @@ Es el primero en tomar las adicionales (SCRUM-32 y SCRUM-33).
 | Semana | Foco |
 | --- | --- |
 | 1 (16 – 20 nov) | Cierre de las 7 historias cubiertas; stock compartido entre puestos (SCRUM-35); TLS en Cloudflare (SCRUM-14); respaldo diario (SCRUM-41); auditoría del cajero rechazado (SCRUM-11); reportes por rango (SCRUM-31); faltante en el cobro (SCRUM-22) |
-| 2 (23 – 30 nov) | Respaldo y recuperación desde la app (SCRUM-36); bitácora inalterable (SCRUM-13); cierre diario y PDF (SCRUM-31); arqueo (SCRUM-25); prueba de corte (SCRUM-39); adicionales en orden |
+| 2 (23 – 27 nov) | Respaldo y recuperación desde la app (SCRUM-36); bitácora inalterable (SCRUM-13); cierre diario y PDF (SCRUM-31); arqueo (SCRUM-25); prueba de corte (SCRUM-39); adicionales en orden |
 
 **Camino crítico:** SCRUM-41 (respaldo diario en el VPS) → SCRUM-36 (recuperación
 desde la app). La recuperación usa los respaldos que genera el script diario. Si
@@ -203,4 +203,4 @@ El equipo se compromete con el **objetivo del sprint** y con **30 SP** (SCRUM-35
 
 | Fecha | Cambio | Efecto en el compromiso |
 | --- | --- | --- |
-| 30/11/2026 | Las fechas del sprint se ajustaron al 16–30 de noviembre, en Jira y en este documento | Ninguno: mismo objetivo y mismo compromiso de 30 SP |
+| 30/11/2026 | Las fechas de los tres sprints se ajustaron a dos semanas seguidas, sin solaparse: Sprint 3 del 16 al 27 de noviembre | Ninguno: mismo objetivo y mismo compromiso de 30 SP |

@@ -265,6 +265,11 @@ public class Sprint3ApiTests : IDisposable
         var pdf = Encoding.Latin1.GetString(await cashier.GetByteArrayAsync("/api/invoices/1/pdf"));
         Assert.Contains("FACTURA SIMULADA N.º 000001", pdf);
         Assert.Contains("SIN VALIDEZ FISCAL", pdf);
+        Assert.Contains("IVA 13 %", pdf);
+        Assert.Contains("IT 3 %", pdf);
+        // Total Bs 2,00: IVA incluido 0,26, sin IVA 1,74 e IT 0,06.
+        Assert.Equal((2m, 0.26m, 1.74m, 0.06m),
+            (invoice1.Taxes.TaxBase, invoice1.Taxes.Iva, invoice1.Taxes.NetOfIva, invoice1.Taxes.It));
     }
 
     // ---------- SCRUM-36 · HU-23 y SCRUM-41 · HU-T06 ----------

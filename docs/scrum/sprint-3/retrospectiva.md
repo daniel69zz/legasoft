@@ -21,7 +21,7 @@
 | Acción | ¿Se cumplió? |
 | --- | --- |
 | Revisar cada escenario contra la pantalla real | Sí: cada historia se revisó con la guía de demostración, escenario por escenario |
-| Probar contra producción las historias del servidor | En parte: SCRUM-41 se verificó en el VPS (respaldos del 27 al 29/11); SCRUM-35 y 36 se probaron con el backend en Docker local |
+| Probar contra producción las historias del servidor | En parte: SCRUM-41 se probó en el VPS con el primer respaldo programado; SCRUM-35 y 36 se probaron con el backend en Docker local |
 | Integrar cada historia apenas pasa la revisión | No: el código del sprint entró en un solo PR (#53), aunque con un commit por historia |
 | Cada integrante abre los PR de sus historias | No: los PR se abrieron desde una sola cuenta |
 
@@ -38,7 +38,6 @@
 - La integración volvió a concentrarse al final (PR #53), así que el tablero y el
   burndown no reflejan el avance día a día.
 - Las dailies se hicieron, pero el tablero de Jira se actualizó al final y no refleja el avance diario.
-- El disco del VPS llegó al 93 % por la caché de compilación de Docker; se liberó a mano.
 - Dos historias quedaron en *Finalizado* con una parte pendiente fuera del código.
 
 ## Acciones para el Sprint 4
@@ -48,7 +47,6 @@
 | Mover las historias en Jira el mismo día en que cambian, no al final | Equipo | Historial de estados en Jira |
 | Un PR por historia, fusionado apenas pasa la revisión, desde la cuenta de quien la hizo | Equipo | Autor y fecha de los PR |
 | Una historia con trabajo pendiente fuera del código no pasa a *Finalizado* | Oziel | Estado de SCRUM-14 y SCRUM-38 en Jira |
-| Limpieza semanal de la caché de Docker en el VPS | Luis | Uso de disco por debajo del 70 % |
 
 ## Conformidad
 
