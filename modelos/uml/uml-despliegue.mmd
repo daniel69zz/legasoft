@@ -1,0 +1,49 @@
+%%{init: {"flowchart": {"wrappingWidth": 420, "subGraphTitleMargin": {"top": 8, "bottom": 60}}}}%%
+%% LGS-MOD-UML-4 · Diagrama de despliegue (producción)
+%% Regenerar: ver modelos/uml/README.md
+flowchart LR
+    classDef nodo fill:#f2f7fc,stroke:#1f4e79,stroke-width:2px;
+    classDef art fill:#deebf7,stroke:#2e75b6;
+    classDef db fill:#e2f0d9,stroke:#38761d;
+    classDef ext fill:#f2f2f2,stroke:#7f7f7f;
+
+    subgraph PC1["«device» Puesto de caja (uno por caja)"]
+        direction TB
+        APP["«artifact» Pharmacy.Desktop<br/>Avalonia 11 · .NET 8"]:::art
+        SQL[("«database» SQLite local<br/>catálogo, ventas, caja, Outbox")]:::db
+        APP --- SQL
+    end
+
+    CF["«device» Cloudflare<br/>DNS y proxy HTTPS<br/>farmacia.bell7738.com"]:::ext
+
+    subgraph VPS["«device» VPS"]
+        direction TB
+        NGX["«execution environment» nginx 1.18<br/>Ubuntu 20.04 · ARM64<br/>TLS 1.2+ · proxy a 127.0.0.1:5100"]:::nodo
+        subgraph DOCK["«execution environment» Docker Compose"]
+            direction TB
+            GW["«container» gateway<br/>YARP · Swagger"]:::art
+            ID["«container» identity<br/>JWT, usuarios, equipos"]:::art
+            BS["«container» business<br/>catálogo, ventas, caja, reportes"]:::art
+            SY["«container» sync<br/>eventos idempotentes"]:::art
+            NO["«container» notification<br/>alertas por correo"]:::art
+            PG[("«container» postgres 16<br/>schemas por dominio")]:::db
+            MP["«container» mailpit<br/>SMTP"]:::art
+            VOL[("«volume» postgres-data,<br/>backups, logs")]:::db
+        end
+        CRON["«artifact» cron diario<br/>respaldo-completo.sh"]:::art
+    end
+
+    GH["«device» GitHub Actions<br/>CI y despliegue por SSH"]:::ext
+
+    APP -- "HTTPS · REST + JWT" --> CF
+    CF -- "HTTPS" --> NGX
+    NGX -- "HTTP local" --> GW
+    GW --> ID & BS & SY
+    SY -- "X-Internal-Key" --> BS
+    ID & BS & SY --> PG
+    NO --> BS
+    NO -- "SMTP" --> MP
+    PG --- VOL
+    BS --- VOL
+    CRON --> PG
+    GH -- "SSH · deploy.sh" --> DOCK

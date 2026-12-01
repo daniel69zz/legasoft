@@ -9,6 +9,12 @@ Diagramas UML del **Sistema de Gestión para Farmacéutica**, hechos a partir de
 | `LGS-MOD-UML-3A` | Secuencia: registrar una venta y sincronizarla (HU-11, HU-07, HU-22) | `uml-secuencia-venta.mmd` | `uml-secuencia-venta.svg` / `.png` |
 | `LGS-MOD-UML-3B` | Secuencia: cobro en efectivo, cambio y registro en caja (HU-12, HU-25, HU-27, HU-14) | `uml-secuencia-pago.mmd` | `uml-secuencia-pago.svg` / `.png` |
 | `LGS-MOD-UML-3C` | Secuencia: exportar el reporte del período a Excel (HU-18, HU-18.1) | `uml-secuencia-reporte.mmd` | `uml-secuencia-reporte.svg` / `.png` |
+| `LGS-MOD-UML-1A` | Casos de uso: ventas y caja | `uml-casos-uso-ventas.mmd` | `uml-casos-uso-ventas.svg` / `.png` |
+| `LGS-MOD-UML-1B` | Casos de uso: inventario, compras y reportes | `uml-casos-uso-inventario.mmd` | `uml-casos-uso-inventario.svg` / `.png` |
+| `LGS-MOD-UML-1C` | Casos de uso: acceso y administración | `uml-casos-uso-administracion.mmd` | `uml-casos-uso-administracion.svg` / `.png` |
+| `LGS-MOD-UML-4` | Despliegue: puestos, Cloudflare, VPS con nginx y contenedores Docker | `uml-despliegue.mmd` | `uml-despliegue.svg` / `.png` |
+| `LGS-MOD-UML-5` | Estados de la sesión de caja, la venta y la compra | `uml-estados.mmd` | `uml-estados.svg` / `.png` |
+| `LGS-MOD-UML-6` | Actividades: cierre y entrega de caja | `uml-actividades-cierre-caja.mmd` | `uml-actividades-cierre-caja.svg` / `.png` |
 
 ## Clases del dominio
 
@@ -45,6 +51,38 @@ Gateway valida el JWT, el Business Service exige el permiso de Reportes, consult
 PostgreSQL y arma el `.xlsx` con `XlsxWriter`.
 
 ![Secuencia de reporte](uml-secuencia-reporte.svg)
+
+## Casos de uso
+
+Los siete roles del SRS y sus 21 casos de uso, en tres diagramas para que se lean con
+claridad. Registrar una venta incluye validar la receta y asignar lotes por FEFO; el
+descuento y la factura la extienden. Iniciar sesión incluye verificar el equipo autorizado
+y, para el cajero, registra la asistencia.
+
+![Casos de uso: ventas y caja](uml-casos-uso-ventas.svg)
+
+![Casos de uso: inventario, compras y reportes](uml-casos-uso-inventario.svg)
+
+![Casos de uso: acceso y administración](uml-casos-uso-administracion.svg)
+
+## Despliegue
+
+Cada puesto ejecuta la aplicación de escritorio con su base SQLite. Por HTTPS llega a
+Cloudflare y al nginx del VPS, que publica el Gateway; los servicios y PostgreSQL corren en
+contenedores Docker. GitHub Actions despliega por SSH y un cron diario genera el respaldo.
+
+![Despliegue](uml-despliegue.svg)
+
+## Estados
+
+Estados reales de `CashSession`, `Sale` y `Purchase` en `Pharmacy.Domain`, con las
+condiciones de cada transición.
+
+![Estados](uml-estados.svg)
+
+## Actividades: cierre y entrega de caja
+
+![Cierre y entrega de caja](uml-actividades-cierre-caja.svg)
 
 ## Regenerar las imágenes
 

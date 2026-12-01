@@ -1,0 +1,26 @@
+%% LGS-MOD-UML-6 · Diagrama de actividades: cierre y entrega de caja (RF-058, RF-059, RF-061, RF-062, RF-106)
+%% Regenerar: ver modelos/uml/README.md
+flowchart TB
+    classDef ini fill:#1f4e79,stroke:#1f4e79,color:#ffffff;
+    classDef act fill:#deebf7,stroke:#2e75b6;
+    classDef dec fill:#fff2cc,stroke:#b7950b;
+    classDef err fill:#fde9e7,stroke:#c0392b;
+
+    I((" ")):::ini --> A1[Contar billetes y monedas<br/>por denominación]:::act
+    A1 --> A2[El sistema calcula<br/>contado − esperado]:::act
+    A2 --> D1{¿Hay diferencia?}:::dec
+    D1 -- No --> A4[Cerrar caja]:::act
+    D1 -- Sí --> D2{¿Escribió la<br/>justificación?}:::dec
+    D2 -- No --> E1[Rechazo: registre la<br/>justificación RF-106]:::err
+    E1 --> D2
+    D2 -- Sí --> A4
+    A4 --> A5[Turno Cerrado:<br/>se envía a sincronizar]:::act
+    A5 --> D3{¿Entrega a otro cajero?}:::dec
+    D3 -- No --> F1(((" "))):::ini
+    D3 -- Sí --> A6[Elegir cajero entrante<br/>distinto del actual]:::act
+    A6 --> A7[Entrega pendiente:<br/>no se puede abrir otra caja]:::act
+    A7 --> A8[El entrante cuenta el efectivo<br/>e indica si está conforme]:::act
+    A8 --> D4{¿Conforme y monto<br/>igual al contado?}:::dec
+    D4 -- No --> A7
+    D4 -- Sí --> A9[Entrega confirmada:<br/>el entrante abre su turno]:::act
+    A9 --> F2(((" "))):::ini
