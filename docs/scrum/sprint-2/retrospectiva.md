@@ -24,7 +24,7 @@
 
 ## ¿Qué se puede mejorar?
 
-- Los 25 PR se fusionaron el mismo día (13/11), así que el burndown no bajó de forma
+- Los 25 PR se fusionaron el último día del sprint (13/11), así que el burndown no bajó de forma
   gradual como se acordó en el Sprint 1.
 - Casi todos los PR se abrieron desde una sola cuenta; la acción del Sprint 1 de que
   cada integrante abra sus propios PR no se cumplió.

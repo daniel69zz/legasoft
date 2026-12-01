@@ -1,6 +1,6 @@
 # Sprint Review — Sprint 2
 
-**Sprint:** 13 al 27 de noviembre de 2026 · **Cierre en Jira:** 27/11/2026
+**Sprint:** 2 al 13 de noviembre de 2026 · **Revisión:** 13/11/2026
 **Objetivo:** que la farmacia se abastezca dentro del sistema: el administrador registra proveedores, el gerente de operaciones registra compras y su recepción con lote y vencimiento, y el inventario sube solo con lo que llegó en buen estado; las correcciones manuales quedan registradas con su motivo y las comunicaciones con la nube van cifradas.
 
 **Resultado:** objetivo cumplido. Las 15 historias del sprint (40 SP) quedaron en *Finalizado*.
@@ -61,10 +61,10 @@ lote vencido, comparación de precios y exportación a Excel.
 
 | Hallazgo | Acción |
 | --- | --- |
-| SCRUM-18 mostraba en el historial del proveedor la *cantidad* de productos de cada compra, no los productos | Corregido en el PR #51; se agregó la revisión escenario por escenario contra la pantalla a la DoD del Sprint 3 |
+| SCRUM-18 mostraba en el historial del proveedor la *cantidad* de productos de cada compra, no los productos | Corregido al inicio del Sprint 3 (PR #51); se agregó la revisión escenario por escenario contra la pantalla a la DoD del Sprint 3 |
 | SCRUM-100 pasaba contra el VPS pero Cloudflare aceptaba TLS 1.1 en el borde | Pasó al Sprint 3 dentro de SCRUM-14 (*Minimum TLS Version 1.2* en Cloudflare) |
 | La prueba de interfaz en línea dependía de datos recién sembrados | Cada corrida en línea usa datos propios (DoD del Sprint 3) |
-| La tarjeta de precios de Compras se solapaba en ventanas angostas | Corregido en el PR #49 |
+| La tarjeta de precios de Compras se solapaba en ventanas angostas | Corregido en el Sprint 3 (PR #49) |
 
 ## Retroalimentación del cliente
 

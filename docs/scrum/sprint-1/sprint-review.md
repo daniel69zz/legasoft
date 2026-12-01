@@ -1,6 +1,6 @@
 # Sprint Review — Sprint 1
 
-**Sprint:** 2 al 16 de octubre de 2026 · **Revisión:** en la presentación del Sprint 1
+**Sprint:** 19 al 30 de octubre de 2026 · **Revisión:** en la presentación del Sprint 1
 **Objetivo:** que cada usuario ingrese con sus credenciales y vea solo las funciones de su rol, y que el farmacéutico mantenga el catálogo único de medicamentos, sobre una base técnica con CI y trazabilidad Jira–GitHub.
 
 ## Incremento
