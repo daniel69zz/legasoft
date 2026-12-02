@@ -55,6 +55,43 @@
         </StackPanel>
       </Border>
 
+      <!-- SCRUM-27 · HU-17 (RF-065 a RF-067): facturas simuladas emitidas; cada una se abre para imprimirla -->
+      <Border Classes="card">
+        <StackPanel Spacing="10">
+          <TextBlock Classes="h2" Text="Facturas simuladas emitidas (RF-065)" />
+          <Grid ColumnDefinitions="140,140,*,Auto" ColumnSpacing="10">
+            <CalendarDatePicker SelectedDate="{Binding InvoicesFrom}" SelectedDateFormat="Custom"
+                                CustomDateFormatString="dd/MM/yyyy" Watermark="Desde" HorizontalAlignment="Stretch" />
+            <CalendarDatePicker Grid.Column="1" SelectedDate="{Binding InvoicesTo}" SelectedDateFormat="Custom"
+                                CustomDateFormatString="dd/MM/yyyy" Watermark="Hasta" HorizontalAlignment="Stretch" />
+            <TextBox Grid.Column="2" Watermark="Cliente, NIT/CI o número de venta" Text="{Binding InvoiceSearch}" />
+            <Button Grid.Column="3" Classes="primary" Content="Buscar" Command="{Binding SearchInvoicesCommand}" />
+          </Grid>
+          <ItemsControl ItemsSource="{Binding Invoices}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="c:InvoiceSummaryDto">
+                <Border Classes="row">
+                  <Grid ColumnDefinitions="90,110,*,120,100,Auto" ColumnSpacing="8">
+                    <TextBlock VerticalAlignment="Center" FontWeight="SemiBold" Text="{Binding Number, StringFormat='N.º {0:D6}'}" />
+                    <TextBlock Grid.Column="1" VerticalAlignment="Center"
+                               Text="{Binding IssuedAt, Converter={x:Static conv:LocalTime.Instance}, ConverterParameter='dd/MM/yyyy HH:mm'}" />
+                    <TextBlock Grid.Column="2" VerticalAlignment="Center" TextTrimming="CharacterEllipsis">
+                      <Run Text="{Binding CustomerName, Mode=OneWay}" /><Run Text=" · NIT/CI " /><Run Text="{Binding CustomerTaxId, Mode=OneWay}" />
+                    </TextBlock>
+                    <TextBlock Grid.Column="3" Classes="muted" VerticalAlignment="Center" Text="{Binding ReceiptNumber}" />
+                    <TextBlock Grid.Column="4" VerticalAlignment="Center" HorizontalAlignment="Right"
+                               Text="{Binding Total, StringFormat='Bs {0:N2}'}" />
+                    <Button Grid.Column="5" Classes="small" Content="Abrir para imprimir"
+                            Command="{Binding $parent[UserControl].((vm:ReportsViewModel)DataContext).OpenInvoiceCommand}"
+                            CommandParameter="{Binding}" />
+                  </Grid>
+                </Border>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </StackPanel>
+      </Border>
+
       <Grid ColumnDefinitions="*,*,*,*,*" ColumnSpacing="16" IsVisible="{Binding Summary, Converter={x:Static ObjectConverters.IsNotNull}}">
         <Border Classes="card"><StackPanel><TextBlock Classes="muted" Text="Ventas de hoy" TextWrapping="Wrap" /><Viewbox StretchDirection="DownOnly" HorizontalAlignment="Left"><TextBlock Classes="kpi" Text="{Binding Summary.SalesToday, StringFormat='Bs {0:N2}'}" /></Viewbox><TextBlock Classes="muted" Text="{Binding Summary.SalesCountToday, StringFormat='{}{0} ventas'}" /></StackPanel></Border>
         <Border Grid.Column="1" Classes="card"><StackPanel><TextBlock Classes="muted" Text="Últimos 7 días" TextWrapping="Wrap" /><Viewbox StretchDirection="DownOnly" HorizontalAlignment="Left"><TextBlock Classes="kpi" Text="{Binding Summary.SalesLast7Days, StringFormat='Bs {0:N2}'}" /></Viewbox></StackPanel></Border>

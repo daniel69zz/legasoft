@@ -72,6 +72,13 @@ public sealed partial class ReportsViewModel(ApiClient api) : ViewModelBase, IAc
     public static string ExportFolder { get; set; } =
         Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "Downloads");
 
+    // SCRUM-27 · HU-17 (RF-065 a RF-067): facturas simuladas emitidas.
+    [ObservableProperty] private DateTime? _invoicesFrom = DateTime.Today.AddDays(-29);
+    [ObservableProperty] private DateTime? _invoicesTo = DateTime.Today;
+    [ObservableProperty] private string _invoiceSearch = "";
+
+    public ObservableCollection<InvoiceSummaryDto> Invoices { get; } = [];
+
     public ObservableCollection<SalesByCashierRow> SalesByCashier { get; } = [];
     public ObservableCollection<AuditEntryDto> Audit { get; } = [];
 
@@ -127,6 +134,27 @@ public sealed partial class ReportsViewModel(ApiClient api) : ViewModelBase, IAc
         BranchSummary = $"Sucursal {s.Branch} · puestos: {(s.Devices.Count == 0 ? "sin asignar" : string.Join(", ", s.Devices))}\n" +
                         $"{s.Sales} ventas por Bs {s.SalesTotal:N2} · {s.CashSessions} turnos de caja\n" +
                         string.Join("\n", s.StockMovements.Select(m => $"{m.ProductCode}  {m.ProductName}: {m.NetQuantity:+0;-0;0} u."));
+    });
+
+    /// <summary>SCRUM-27 · HU-17 (RF-065): consulta las facturas emitidas del período.</summary>
+    [RelayCommand]
+    private Task SearchInvoicesAsync() => RunAsync(async () =>
+    {
+        var invoices = await api.SearchInvoicesAsync(ToDate(InvoicesFrom) ?? DateOnly.FromDateTime(DateTime.Today),
+            ToDate(InvoicesTo) ?? DateOnly.FromDateTime(DateTime.Today), InvoiceSearch.Trim());
+        Invoices.Clear();
+        foreach (var i in invoices) Invoices.Add(i);
+        if (invoices.Count == 0) Info = "No hay facturas emitidas con esos filtros.";
+    });
+
+    /// <summary>SCRUM-27 · HU-17 (RF-066, RF-067): descarga la factura en PDF y la abre para imprimirla.</summary>
+    [RelayCommand]
+    private Task OpenInvoiceAsync(InvoiceSummaryDto invoice) => RunAsync(async () =>
+    {
+        var file = await api.DownloadInvoiceAsync(invoice.Number);
+        ExportedPath = await Downloads.SaveAsync(file.Content, file.FileName);
+        FileOpener.Open(ExportedPath);
+        Info = $"Factura N.º {invoice.Number:D6} guardada en {ExportedPath} y abierta para imprimir.";
     });
 
     private (DateOnly From, DateOnly To) ReportRange()

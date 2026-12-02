@@ -102,6 +102,8 @@ y hasta el máximo configurado (20 % por defecto). Para esos roles aparece el ca
 - **Recibo**: descargar el recibo en PDF.
 - **Factura**: emitir la factura simulada, con el nombre y el NIT/CI del cliente. Muestra el
   IVA (13 %) incluido y el IT (3 %) de forma simulada; no tiene validez fiscal.
+- **Abrir para imprimir**: aparece después de guardar una factura o un recibo. Abre el PDF en
+  el visor del equipo, desde donde se imprime.
 - **Anular**: escriba primero el **Motivo de anulación** y pulse **Anular**. El stock vuelve
   a su lote y se registra la salida de caja.
 - **Descargar los recibos del período (PDF)**: elija las fechas y descargue todos los recibos.
@@ -241,6 +243,8 @@ En **Reportes**:
   vencimientos o cierre diario), las fechas y, si quiere, la sucursal, y pulse **Ver
   reporte**. Se puede descargar en **Excel** o **PDF**.
 - **Exportar a Excel**: ventas, egresos y cierres de caja del período en un solo archivo.
+- **Facturas simuladas emitidas**: elija las fechas y, si quiere, busque por cliente, NIT/CI
+  o número de venta. **Abrir para imprimir** descarga la factura y la abre en el visor.
 - **Auditoría de operaciones críticas**: filtre por fechas, usuario u operación y pulse
   **Filtrar**.
 

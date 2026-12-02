@@ -129,6 +129,10 @@
                   HorizontalContentAlignment="Center" Command="{Binding ConfirmCommand}" />
           <TextBlock Classes="error" Text="{Binding Error}" IsVisible="{Binding Error, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
           <TextBlock Classes="ok" Text="{Binding Info}" IsVisible="{Binding Info, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+          <!-- SCRUM-27 · HU-17 (RF-067): abre el último PDF en el visor del sistema para imprimirlo -->
+          <Button Classes="small" Content="Abrir para imprimir" HorizontalAlignment="Left"
+                  Command="{Binding OpenLastFileCommand}" IsVisible="{Binding HasLastFile}"
+                  ToolTip.Tip="Abre el último PDF guardado (factura o recibo) para verlo o imprimirlo" />
           <Border Background="{StaticResource Canvas}" CornerRadius="8" Padding="12"
                   IsVisible="{Binding Receipt, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
             <SelectableTextBlock Classes="mono" FontFamily="{StaticResource Mono}" FontSize="12" Text="{Binding Receipt}" />

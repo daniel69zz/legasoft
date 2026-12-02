@@ -49,6 +49,35 @@ public static partial class Sprint3Endpoints
             .Produces<InvoiceDto>(StatusCodes.Status201Created).Produces<InvoiceDto>()
             .ProducesProblem(StatusCodes.Status404NotFound).ProducesProblem(StatusCodes.Status422UnprocessableEntity);
 
+        // RF-065: listado de facturas emitidas del período, con búsqueda por cliente, NIT/CI o número de venta.
+        api.MapGet("/invoices", async (DateOnly? from, DateOnly? to, string? search, BusinessDb db, TimeProvider time) =>
+            {
+                var today = BusinessEndpoints.Today(time);
+                var first = from ?? today.AddDays(-29);
+                var last = to ?? today;
+                if (first > last)
+                    throw new DomainException(
+                        $"La fecha inicial ({first:dd/MM/yyyy}) es posterior a la fecha final ({last:dd/MM/yyyy}).");
+                var start = new DateTimeOffset(first.ToDateTime(TimeOnly.MinValue), BusinessEndpoints.LaPaz);
+                var end = new DateTimeOffset(last.AddDays(1).ToDateTime(TimeOnly.MinValue), BusinessEndpoints.LaPaz);
+                var invoices = await db.Invoices.Where(i => i.IssuedAt >= start && i.IssuedAt < end).ToListAsync();
+                var term = search?.Trim() ?? "";
+                return invoices
+                    .Where(i => term.Length == 0
+                        || i.CustomerName.Contains(term, StringComparison.OrdinalIgnoreCase)
+                        || i.CustomerTaxId.Contains(term, StringComparison.OrdinalIgnoreCase)
+                        || i.ReceiptNumber.Contains(term, StringComparison.OrdinalIgnoreCase))
+                    .OrderByDescending(i => i.Number)
+                    .Select(i => new InvoiceSummaryDto(i.Number, i.ReceiptNumber, i.IssuedAt, i.IssuedBy, i.CustomerName,
+                        i.CustomerTaxId, i.Total))
+                    .ToList();
+            })
+            .RequireAnyPermission(Permission.Ventas, Permission.Reportes)
+            .WithTags("Ventas")
+            .WithSummary("[SCRUM-27 · HU-17] Facturas simuladas emitidas en el período, con búsqueda (RF-065)")
+            .Produces<List<InvoiceSummaryDto>>()
+            .ProducesProblem(StatusCodes.Status422UnprocessableEntity);
+
         api.MapGet("/invoices/{number:int}/pdf", async (int number, BusinessDb db) =>
             {
                 var invoice = await db.Invoices.SingleOrDefaultAsync(i => i.Number == number);
@@ -57,9 +86,9 @@ public static partial class Sprint3Endpoints
                 return Results.File(InvoicePdf.Build(await ToInvoiceAsync(db, invoice, sale)), SimplePdf.ContentType,
                     $"factura-{number:D6}.pdf");
             })
-            .RequirePermission(Permission.Ventas)
+            .RequireAnyPermission(Permission.Ventas, Permission.Reportes)
             .WithTags("Ventas")
-            .WithSummary("[SCRUM-27 · HU-17] Factura simulada en PDF (RF-065)")
+            .WithSummary("[SCRUM-27 · HU-17] Factura simulada en PDF para descargar o imprimir (RF-066, RF-067)")
             .Produces(StatusCodes.Status200OK, typeof(byte[]), SimplePdf.ContentType);
     }
 

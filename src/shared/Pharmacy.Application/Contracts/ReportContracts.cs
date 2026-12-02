@@ -101,6 +101,10 @@ public sealed record InvoiceDto(int Number, Guid SaleId, string ReceiptNumber, D
     public Pharmacy.Domain.Sales.TaxBreakdown Taxes => Pharmacy.Domain.Sales.SimulatedTaxes.Calculate(Total);
 }
 
+/// <summary>SCRUM-27 · HU-17 (RF-065): fila del listado de facturas simuladas emitidas.</summary>
+public sealed record InvoiceSummaryDto(int Number, string ReceiptNumber, DateTimeOffset IssuedAt, string IssuedBy,
+    string CustomerName, string CustomerTaxId, decimal Total);
+
 /// <summary>SCRUM-36 · HU-23 (RF-082, RF-083): respaldo de la información del negocio.</summary>
 public sealed record BackupDto(string Name, DateTimeOffset CreatedAt, string CreatedBy, string Kind, long SizeBytes,
     int Tables, long Rows);
