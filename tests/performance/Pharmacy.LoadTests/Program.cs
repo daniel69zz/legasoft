@@ -18,8 +18,9 @@ var options = Options.Parse(args);
 var es = CultureInfo.GetCultureInfo("es-BO");
 using var http = new HttpClient { BaseAddress = new Uri(options.Gateway), Timeout = TimeSpan.FromSeconds(30) };
 
-var admin = await LoginAsync(http, "admin", options.Password, "PUESTO-01");
-var cashier = await LoginAsync(http, "cajero1", options.Password, "PUESTO-01");
+// El cajero solo hace falta para registrar ventas (--escribir); así la prueba de solo lectura no toca
+// cuentas restringidas a equipos autorizados.
+var cashier = options.Write ? await LoginAsync(http, "cajero1", options.Password, "PUESTO-01") : null;
 
 // Cada usuario virtual entra con su propio puesto (CARGA-01, CARGA-02…), como cajas distintas, con roles que
 // pueden consultar inventario y que no están restringidos a equipos autorizados.
@@ -31,7 +32,7 @@ for (var u = 0; u < options.Users; u++)
 if (options.SeedMonths > 0)
 {
     if (!options.Write) return Fail("Para sembrar ventas use --escribir (solo contra un backend de prueba).");
-    var seeded = await SeedAsync(http, cashier, options.SeedMonths, options.SalesPerDay);
+    var seeded = await SeedAsync(http, cashier!, options.SeedMonths, options.SalesPerDay);
     Console.WriteLine($"Sembradas {seeded} ventas en {options.SeedMonths} meses.");
 }
 
@@ -85,10 +86,10 @@ foreach (var group in all.GroupBy(r => r.Op).OrderBy(g => g.Key))
 Console.WriteLine();
 Console.WriteLine($"**RNF-001:** {withinTwoSeconds.ToString("P1", es)} de las operaciones respondió bien en 2 s o menos (mínimo 95 %).");
 
-// RNF-002: reporte operativo de 12 meses en 5 s o menos.
+// RNF-002: reporte operativo de 12 meses en 5 s o menos, pedido por el Gerente General (primer usuario virtual).
 var today = DateOnly.FromDateTime(DateTime.UtcNow.AddHours(-4));
 var report = Stopwatch.StartNew();
-using var reportResponse = await Get(http, admin, $"/api/reports/operations/ventas?from={today.AddMonths(-12):yyyy-MM-dd}&to={today:yyyy-MM-dd}");
+using var reportResponse = await Get(http, tokens[0], $"/api/reports/operations/ventas?from={today.AddMonths(-12):yyyy-MM-dd}&to={today:yyyy-MM-dd}");
 var reportRows = reportResponse.IsSuccessStatusCode
     ? (await reportResponse.Content.ReadFromJsonAsync<ReportTableDto>())?.Rows.Count ?? 0
     : 0;
@@ -113,7 +114,10 @@ static int Fail(string message)
 static async Task<string> LoginAsync(HttpClient http, string user, string password, string device)
 {
     var response = await http.PostAsJsonAsync("/auth/login", new LoginRequest(user, password, device));
-    response.EnsureSuccessStatusCode();
+    // Se detiene en el primer fallo para no acumular intentos que bloqueen la cuenta (RNF-004).
+    if (!response.IsSuccessStatusCode)
+        throw new InvalidOperationException(
+            $"No se pudo iniciar sesión como «{user}» desde {device}: {(int)response.StatusCode}. Revise la clave o si el usuario existe.");
     return (await response.Content.ReadFromJsonAsync<LoginResponse>())!.Token;
 }
 
