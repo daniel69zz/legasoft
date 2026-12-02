@@ -272,6 +272,52 @@ public class Sprint3ApiTests : IDisposable
             (invoice1.Taxes.TaxBase, invoice1.Taxes.Iva, invoice1.Taxes.NetOfIva, invoice1.Taxes.It));
     }
 
+    [Fact]
+    [Trait("JiraIssue", "SCRUM-27")]
+    [Trait("Requirement", "RF-065")]
+    [Trait("Requirement", "RF-066")]
+    [Trait("Requirement", "RF-067")]
+    public async Task Las_facturas_emitidas_se_listan_buscan_y_descargan_para_imprimir()
+    {
+        var cashier = _factory.ClientFor(Roles.Cajero, "cajero1");
+        var first = await SaleAsync("PUESTO-01-000011", 1);
+        var second = await SaleAsync("PUESTO-01-000012", 3);
+        await IssueAsync(cashier, first);
+        var response = await cashier.PostAsJsonAsync($"/api/sales/{second}/invoice",
+            new InvoiceRequest("Juan Mamani", "7654321"));
+        response.EnsureSuccessStatusCode();
+
+        // RF-065: la gerencia consulta todas las facturas del período, la más reciente primero.
+        var manager = _factory.ClientFor(Roles.GerenteGeneral, "gerente");
+        var all = await manager.GetFromJsonAsync<List<InvoiceSummaryDto>>("/api/invoices");
+        Assert.Equal([2, 1], all!.Select(i => i.Number));
+        Assert.Equal(("Juan Mamani", "7654321", "PUESTO-01-000012", 1.5m),
+            (all[0].CustomerName, all[0].CustomerTaxId, all[0].ReceiptNumber, all[0].Total));
+
+        // Búsqueda por NIT/CI, por nombre y por número de venta.
+        Assert.Equal(2, Assert.Single((await manager.GetFromJsonAsync<List<InvoiceSummaryDto>>(
+            "/api/invoices?search=7654321"))!).Number);
+        Assert.Equal(1, Assert.Single((await cashier.GetFromJsonAsync<List<InvoiceSummaryDto>>(
+            "/api/invoices?search=maría"))!).Number);
+        Assert.Equal(1, Assert.Single((await cashier.GetFromJsonAsync<List<InvoiceSummaryDto>>(
+            "/api/invoices?search=000011"))!).Number);
+
+        // Un período sin facturas devuelve la lista vacía; un rango invertido se rechaza.
+        Assert.Empty((await manager.GetFromJsonAsync<List<InvoiceSummaryDto>>(
+            "/api/invoices?from=2020-01-01&to=2020-01-31"))!);
+        Assert.Equal(HttpStatusCode.UnprocessableEntity,
+            (await manager.GetAsync("/api/invoices?from=2026-12-01&to=2026-11-01")).StatusCode);
+
+        // RF-066 y RF-067: la gerencia también descarga el PDF que se abre para imprimir.
+        var pdf = await manager.GetAsync("/api/invoices/2/pdf");
+        Assert.Equal("application/pdf", pdf.Content.Headers.ContentType?.MediaType);
+        Assert.Contains("FACTURA SIMULADA N.º 000002", Encoding.Latin1.GetString(await pdf.Content.ReadAsByteArrayAsync()));
+
+        // Almacén no vende ni ve reportes: no consulta facturas.
+        Assert.Equal(HttpStatusCode.Forbidden,
+            (await _factory.ClientFor(Roles.Almacen).GetAsync("/api/invoices")).StatusCode);
+    }
+
     // ---------- SCRUM-36 · HU-23 y SCRUM-41 · HU-T06 ----------
 
     [Fact]

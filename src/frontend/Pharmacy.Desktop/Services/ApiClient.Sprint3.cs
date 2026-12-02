@@ -62,6 +62,11 @@ public sealed partial class ApiClient
     public Task<InvoiceDto> IssueInvoiceAsync(Guid saleId, InvoiceRequest request) =>
         SendAsync<InvoiceDto>(HttpMethod.Post, $"/api/sales/{saleId}/invoice", request);
 
+    // RF-065: facturas emitidas del período, con búsqueda por cliente, NIT/CI o número de venta.
+    public Task<List<InvoiceSummaryDto>> SearchInvoicesAsync(DateOnly from, DateOnly to, string search) =>
+        SendAsync<List<InvoiceSummaryDto>>(HttpMethod.Get,
+            $"/api/invoices?from={from:yyyy-MM-dd}&to={to:yyyy-MM-dd}&search={Uri.EscapeDataString(search)}");
+
     public Task<ExportFile> DownloadInvoiceAsync(int number) =>
         DownloadAsync($"/api/invoices/{number}/pdf", $"factura-{number:D6}.pdf");
 

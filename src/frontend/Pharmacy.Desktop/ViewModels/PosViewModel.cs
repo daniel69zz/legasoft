@@ -221,6 +221,21 @@ public sealed partial class PosViewModel(Operations operations, ApiClient api, S
         Info = $"Factura simulada N.º {invoice.Number:D6} para {invoice.CustomerName} guardada en {LastFile}.";
     });
 
+    /// <summary>
+    /// SCRUM-27 · HU-17 (RF-067): abre el último PDF generado (factura, recibo o recibos del período) en el visor
+    /// del sistema, desde donde se imprime.
+    /// </summary>
+    [RelayCommand]
+    private Task OpenLastFileAsync() => RunAsync(() =>
+    {
+        FileOpener.Open(LastFile);
+        return Task.CompletedTask;
+    });
+
+    public bool HasLastFile => LastFile.Length > 0;
+
+    partial void OnLastFileChanged(string value) => OnPropertyChanged(nameof(HasLastFile));
+
     private Task<CompanyProfileDto> CompanyAsync() =>
         operations.QueryAsync(db => new LocalStore(db).GetCompanyAsync());
 
