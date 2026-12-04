@@ -41,6 +41,7 @@ dotnet test Pharmacy.sln --filter "Requirement=RF-107"
 | Requisito | HU del SRS | Historia Jira | Componente (C4) e implementación | Caso de prueba | Pruebas automatizadas |
 | --- | --- | --- | --- | --- | --- |
 | RF-006 | HU-03 | SCRUM-11 | Identity Service (`AuthEndpoints`: el rechazo del cajero queda en `identity.user_changes`) | CP-RF-006 | `CashierDeviceTests` |
+| RF-008 | HU-04 | SCRUM-12 · HU-04, SCRUM-57 · HU-03.1 | Identity Service (`AuthEndpoints.AttendanceDay`: día según La Paz, UTC−4; una asistencia por cajero y día con el equipo y la hora del primer ingreso; `GET /api/attendance`) | CP-RF-008 | `AttendanceTests` |
 | RF-075 | HU-20 | SCRUM-13 | Business Service (`BusinessDb` solo altas en `audit.entries`; trigger `audit.reject_change` de la migración `Sprint3`), Identity (`IdentityDb`) | CP-RF-075 | `Sprint3ApiTests` |
 | RF-044, RF-045 | HU-12 | SCRUM-22 | Pharmacy.Domain (`Sale.MissingFor`), Desktop (Punto de venta: «Faltan Bs…») | CP-RF-044, CP-RF-045 | `Sprint3StoriesTests` |
 | RF-050, RF-051 | HU-14 | SCRUM-24 | Pharmacy.Application (`Receipts`, `SimplePdf`), Business Service (`GET /api/reports/receipts`), Desktop (Recibo PDF) | CP-RF-050, CP-RF-051 | `Sprint3StoriesTests`, `Sprint3ApiTests` |

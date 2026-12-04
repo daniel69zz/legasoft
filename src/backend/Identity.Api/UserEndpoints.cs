@@ -90,7 +90,7 @@ public static class UserEndpoints
 
         app.MapGet("/api/attendance", async (DateOnly? day, IdentityDb db, TimeProvider time) =>
             {
-                var date = day ?? DateOnly.FromDateTime(time.GetUtcNow().UtcDateTime);
+                var date = day ?? AuthEndpoints.AttendanceDay(time.GetUtcNow());
                 return await db.Attendance.Where(a => a.Day == date).OrderBy(a => a.FirstLoginAt).ToListAsync();
             })
             .RequireAuthorization(p => p.RequireRole(Roles.Administrador, Roles.GerenteGeneral))

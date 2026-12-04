@@ -16,6 +16,12 @@ public static class AuthEndpoints
     public static readonly TimeSpan FailureWindow = TimeSpan.FromMinutes(15);
     public static readonly TimeSpan LockoutDuration = TimeSpan.FromMinutes(15);
 
+    /// <summary>Bolivia usa UTC−4 todo el año (sin horario de verano).</summary>
+    public static readonly TimeSpan LaPaz = TimeSpan.FromHours(-4);
+
+    /// <summary>Día de asistencia según la hora de La Paz, no la UTC (RF-008).</summary>
+    public static DateOnly AttendanceDay(DateTimeOffset instant) => DateOnly.FromDateTime(instant.ToOffset(LaPaz).DateTime);
+
     // Mismo mensaje para usuario inexistente, contraseña errónea o usuario desactivado.
     private const string InvalidCredentials = "Usuario o contraseña incorrectos.";
 
@@ -90,10 +96,11 @@ public static class AuthEndpoints
         user.FirstFailedAt = null;
         user.LockedUntil = null;
 
-        // RF-008: la asistencia del cajero se registra con el primer inicio de sesión del día.
-        var today = DateOnly.FromDateTime(now.UtcDateTime);
+        // RF-008: la asistencia del cajero se registra con el primer inicio de sesión del día en La Paz,
+        // en el equipo donde ingresó; los siguientes ingresos del día, en cualquier equipo, no la duplican.
+        var today = AttendanceDay(now);
         if (user.Role == Roles.Cajero && !await db.Attendance.AnyAsync(a =>
-                a.UserName == user.UserName && a.Day == today && a.DeviceId == request.DeviceId))
+                a.UserName == user.UserName && a.Day == today))
         {
             db.Attendance.Add(new Attendance
             {
