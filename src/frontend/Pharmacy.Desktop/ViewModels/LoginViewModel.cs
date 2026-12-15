@@ -13,7 +13,17 @@ public sealed partial class LoginViewModel(AuthService auth, DesktopOptions opti
     public event Action? LoggedIn;
 
     public string DeviceId => options.DeviceId;
-    public string Server => options.GatewayUrl;
+
+    /// <summary>Servidor como lo entiende el usuario: el nombre del sitio, sin protocolo ni puerto.</summary>
+    public string Server => IsDevelopment ? "servidor local de desarrollo"
+        : Uri.TryCreate(options.GatewayUrl, UriKind.Absolute, out var uri) ? uri.Host : options.GatewayUrl;
+
+    /// <summary>
+    /// Backend de desarrollo en la misma computadora (docker compose). Solo ahí se muestran los usuarios de
+    /// demostración; en los puestos de producción no se publican.
+    /// </summary>
+    public bool IsDevelopment =>
+        Uri.TryCreate(options.GatewayUrl, UriKind.Absolute, out var uri) && uri.IsLoopback;
 
     [RelayCommand]
     private async Task LoginAsync()

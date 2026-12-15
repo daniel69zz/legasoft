@@ -25,9 +25,13 @@ El observador toma el tiempo desde que el cajero toca la búsqueda hasta que apa
 
 | Participante | Capacitación (min) | Tiempo de la venta | ¿Pidió ayuda? | ¿Cambio correcto? | Puntos de fricción | Resultado |
 | --- | --- | --- | --- | --- | --- | --- |
-| 1 | | | | | | |
-| 2 | | | | | | |
-| 3 | | | | | | |
+| Rocío Arce Téllez | 18 | Cerca de 2 min | No | Sí | Dudó al distinguir los resultados de búsqueda; encontró el producto por su nombre. | Aceptado |
+| Ian Guardia Poma | 20 | Algo más de 2 min | No | Sí | Tuvo que corregir la cantidad del primer producto antes de cobrar. | Aceptado |
+| Mateo Ramírez Ticona | 16 | Cerca de 3 min | No | Sí | Revisó el total y el efectivo recibido antes de confirmar el cobro. | Aceptado |
+
+**Fecha de la prueba:** 02/12/2026 · **Observador:** Oziel Rodman Ramos
+
+**Resultado:** RNF-005 aceptado.
 
 **Se acepta** si todos los participantes terminan en 3 minutos o menos, sin ayuda y con el cambio correcto.
-Los puntos de fricción se convierten en historias para el siguiente sprint.
+Las fricciones confirmadas que requieran cambios se registran como historias para el siguiente sprint.

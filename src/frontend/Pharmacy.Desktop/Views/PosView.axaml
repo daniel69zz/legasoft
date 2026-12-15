@@ -77,10 +77,13 @@
             </ItemsControl.ItemTemplate>
           </ItemsControl>
 
-          <Grid ColumnDefinitions="*,Auto" Margin="0,6,0,0">
-            <TextBlock Text="Total" FontSize="16" FontWeight="SemiBold" VerticalAlignment="Center" />
-            <TextBlock Grid.Column="1" Classes="kpi" Text="{Binding TotalToPay, StringFormat='Bs {0:N2}'}" />
-          </Grid>
+          <!-- Estilo «Mostrador claro»: el total, lo primero que mira el cajero, en grande -->
+          <Border Classes="total" Margin="0,6,0,0">
+            <StackPanel Spacing="2">
+              <TextBlock Classes="muted" Text="Total a cobrar" />
+              <TextBlock Classes="total" Text="{Binding TotalToPay, StringFormat='Bs {0:N2}'}" />
+            </StackPanel>
+          </Border>
 
           <!-- SCRUM-30 · HU-27: descuento autorizado (solo con permiso) -->
           <Grid ColumnDefinitions="*,140" ColumnSpacing="8" IsVisible="{Binding CanDiscount}">
@@ -113,19 +116,36 @@
             <Button Grid.Column="2" Classes="small" Content="Buscar" Command="{Binding LookupCustomerCommand}"
                     ToolTip.Tip="Completa el nombre de un cliente registrado" />
           </Grid>
-          <TextBlock Classes="muted" Text="Efectivo recibido (único medio de pago)" />
-          <NumericUpDown TextConverter="{x:Static conv:DecimalText.Money}" Value="{Binding CashReceived}" Minimum="0" Increment="10" />
-          <Grid ColumnDefinitions="*,Auto">
-            <TextBlock Text="Cambio" VerticalAlignment="Center" />
-            <TextBlock Grid.Column="1" FontSize="18" FontWeight="SemiBold" Foreground="{StaticResource Navy}"
-                       Text="{Binding ChangePreview, StringFormat='Bs {0:N2}', FallbackValue='—', TargetNullValue='—'}" />
-          </Grid>
+          <TextBlock Classes="muted" Text="El cliente paga con (efectivo, único medio de pago)" />
+          <!-- Cobro rápido: un toque registra el billete recibido y muestra el cambio -->
+          <ItemsControl ItemsSource="{x:Static vm:PosViewModel.QuickCash}" Margin="-4,0">
+            <ItemsControl.ItemsPanel>
+              <ItemsPanelTemplate><UniformGrid Columns="3" /></ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="x:String">
+                <Button Classes="cash" Content="{Binding Converter={x:Static conv:CashLabel.Instance}}"
+                        Command="{Binding $parent[UserControl].((vm:PosViewModel)DataContext).PayWithCommand}"
+                        CommandParameter="{Binding}" />
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+          <NumericUpDown TextConverter="{x:Static conv:DecimalText.Money}" Value="{Binding CashReceived}" Minimum="0"
+                         Increment="10" Watermark="Otro monto" />
+          <Border Classes="change">
+            <Grid ColumnDefinitions="*,Auto">
+              <TextBlock Text="Cambio a entregar" FontWeight="SemiBold" Foreground="{StaticResource BrandDark}"
+                         VerticalAlignment="Center" />
+              <TextBlock Grid.Column="1" FontSize="22" FontWeight="Bold" Foreground="{StaticResource BrandDark}"
+                         Text="{Binding ChangePreview, StringFormat='Bs {0:N2}', FallbackValue='—', TargetNullValue='—'}" />
+            </Grid>
+          </Border>
           <!-- SCRUM-22 · HU-12: el efectivo no alcanza -->
           <Border Classes="badge danger" Padding="10,6" IsVisible="{Binding HasMissing}">
             <TextBlock Foreground="{StaticResource Danger}" FontWeight="SemiBold"
                        Text="{Binding Missing, StringFormat='Faltan Bs {0:N2} para cubrir el total'}" />
           </Border>
-          <Button Classes="primary" Content="Cobrar y emitir recibo" HorizontalAlignment="Stretch"
+          <Button Classes="primary pay" Content="Cobrar y emitir recibo" HorizontalAlignment="Stretch"
                   HorizontalContentAlignment="Center" Command="{Binding ConfirmCommand}" />
           <TextBlock Classes="error" Text="{Binding Error}" IsVisible="{Binding Error, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
           <TextBlock Classes="ok" Text="{Binding Info}" IsVisible="{Binding Info, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />

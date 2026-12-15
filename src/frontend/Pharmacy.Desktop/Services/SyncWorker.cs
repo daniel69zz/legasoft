@@ -84,16 +84,19 @@ public sealed class SyncWorker(
             await PushOutboxAsync(db, ct);
             await PullLotsAsync(db, ct);
             status.Update(online: true, pending: await PendingAsync(db, ct), lastSync: DateTimeOffset.Now, error: "");
+            ConnectionLog.Reset();
             return true;
         }
         catch (Exception e) when (e is HttpRequestException or TaskCanceledException && !ct.IsCancellationRequested)
         {
+            ConnectionLog.Write($"sincronización {options.GatewayUrl}", e);
             await UpdatePendingAsync(false, "Sin conexión con el servidor", ct);
             return false;
         }
         catch (ApiException e) when (e.IsServerUnavailable)
         {
             // El proxy respondió, pero el servidor no está disponible: igual que un corte de conexión.
+            ConnectionLog.Write($"sincronización {options.GatewayUrl}", e);
             await UpdatePendingAsync(false, "Sin conexión con el servidor", ct);
             return false;
         }

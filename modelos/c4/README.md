@@ -58,3 +58,7 @@ todavía no están implementados el servidor de actualizaciones (Velopack), TLS 
 el Gateway ni la renovación de tokens.
 
 ![Arquitectura implementada](arquitectura-implementada.svg)
+
+## Arquitectura detallada
+
+`arquitectura-detallada.png` / `.svg`: todas las piezas del sistema en producción y cómo se comunican (puestos, Cloudflare, nginx, Gateway, servicios, PostgreSQL, correo, respaldos, logs y despliegue). Se genera con `python3 modelos/c4/arquitectura-detallada.py`.

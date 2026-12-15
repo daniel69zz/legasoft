@@ -28,6 +28,7 @@ public sealed class AuthService(ApiClient api, Session session, SyncStatus statu
         catch (Exception e) when (e is HttpRequestException or TaskCanceledException or ApiException)
         {
             // Sin red, o el proxy responde 502/503/504 porque el Gateway no está: inicio de sesión local.
+            ConnectionLog.Write("inicio de sesión", e);
             status.Update(online: false);
             return await OfflineLoginAsync(userName, password);
         }

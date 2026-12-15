@@ -221,6 +221,19 @@ public sealed partial class PosViewModel(Operations operations, ApiClient api, S
         Info = $"Factura simulada N.º {invoice.Number:D6} para {invoice.CustomerName} guardada en {LastFile}.";
     });
 
+    /// <summary>Billetes bolivianos para el cobro rápido; «Exacto» cobra justo el total.</summary>
+    public static IReadOnlyList<string> QuickCash { get; } = ["Exacto", "10", "20", "50", "100", "200"];
+
+    /// <summary>
+    /// RF-044 y RF-045: registra el efectivo recibido con un toque (el total exacto o un billete) para que el cambio
+    /// aparezca sin teclear. El monto se puede corregir después en el campo «Efectivo recibido».
+    /// </summary>
+    [RelayCommand]
+    private void PayWith(string amount) =>
+        CashReceived = amount == "Exacto"
+            ? TotalToPay
+            : decimal.Parse(amount, System.Globalization.CultureInfo.InvariantCulture);
+
     /// <summary>
     /// SCRUM-27 · HU-17 (RF-067): abre el último PDF generado (factura, recibo o recibos del período) en el visor
     /// del sistema, desde donde se imprime.

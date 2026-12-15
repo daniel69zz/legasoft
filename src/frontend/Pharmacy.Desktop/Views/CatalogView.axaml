@@ -61,12 +61,16 @@
           <TextBox Watermark="Principio activo" Text="{Binding ActiveIngredient}" />
           <Grid ColumnDefinitions="*,*" ColumnSpacing="8">
             <TextBox Watermark="Concentración" Text="{Binding Concentration}" />
-            <TextBox Grid.Column="1" Watermark="Presentación" Text="{Binding Presentation}" />
+            <ComboBox Grid.Column="1" HorizontalAlignment="Stretch" PlaceholderText="Presentación"
+                      ItemsSource="{Binding Presentations}" SelectedItem="{Binding Presentation}" />
           </Grid>
-          <TextBox Watermark="Laboratorio" Text="{Binding Laboratory}" />
+          <ComboBox HorizontalAlignment="Stretch" PlaceholderText="Laboratorio"
+                    ItemsSource="{Binding Laboratories}" SelectedItem="{Binding Laboratory}" />
           <Grid ColumnDefinitions="*,*" ColumnSpacing="8">
-            <TextBox Watermark="Categoría" Text="{Binding Category}" />
-            <TextBox Grid.Column="1" Watermark="Ubicación" Text="{Binding Location}" />
+            <ComboBox HorizontalAlignment="Stretch" PlaceholderText="Categoría"
+                      ItemsSource="{Binding Categories}" SelectedItem="{Binding Category}" />
+            <ComboBox Grid.Column="1" HorizontalAlignment="Stretch" PlaceholderText="Ubicación"
+                      ItemsSource="{Binding Locations}" SelectedItem="{Binding Location}" />
           </Grid>
           <Grid ColumnDefinitions="*,*" ColumnSpacing="8">
             <StackPanel Spacing="4">
