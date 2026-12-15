@@ -85,8 +85,9 @@ efectivo recibido** y pulse **Confirmar entrega**. La caja queda abierta a su no
 4. Si algún producto dice **Receta**, complete el **N.º de receta**, la fecha en que se
    **emitió**, el **Médico** y el **Paciente**. La receta vale 30 días.
 5. Si el cliente quiere factura, escriba su nombre y **NIT / CI** (o búsquelo con **Buscar**).
-6. Escriba el efectivo recibido. El sistema muestra el **Cambio**, o cuánto **falta** si el
-   dinero no alcanza.
+6. Toque el billete con que paga el cliente (**Bs 10**, **20**, **50**, **100** o **200**) o
+   **Exacto**; si es otro monto, escríbalo en el campo de abajo. El sistema muestra en verde el
+   **Cambio a entregar**, o cuánto **falta** si el dinero no alcanza.
 7. Pulse **Cobrar y emitir recibo**.
 
 ![Venta registrada con su recibo](capturas/04-venta-recibo.png)
@@ -145,8 +146,10 @@ de inmediato, pulse **Sincronizar ahora**.
 ![Catálogo](capturas/07-catalogo.png)
 
 1. En **Catálogo**, pulse **Nuevo**.
-2. Complete código, nombre comercial, principio activo, concentración, presentación,
-   laboratorio, categoría, ubicación, precio de venta y stock mínimo.
+2. Escriba el código, el nombre comercial, el principio activo (la sustancia que hace efecto,
+   por ejemplo «paracetamol») y la concentración. Elija de las listas la **Presentación**, el
+   **Laboratorio**, la **Categoría** y la **Ubicación**, y escriba el precio de venta y el stock
+   mínimo.
 3. Marque **Requiere receta médica** si corresponde.
 4. Pulse **Guardar**.
 
