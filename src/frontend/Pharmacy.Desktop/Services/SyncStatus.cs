@@ -12,8 +12,10 @@ public sealed partial class SyncStatus : ObservableObject
     [ObservableProperty] private string _lastError = "";
 
     public string Summary => IsOnline
-        ? Pending == 0 ? "En línea · todo sincronizado" : $"En línea · {Pending} pendientes"
-        : $"Sin conexión · {Pending} pendientes en el puesto";
+        ? Pending == 0 ? "En línea · todo sincronizado" : $"En línea · {Pendientes}"
+        : Pending == 0 ? "Sin conexión · nada pendiente" : $"Sin conexión · {Pendientes} en el puesto";
+
+    private string Pendientes => Pending == 1 ? "1 operación pendiente" : $"{Pending} operaciones pendientes";
 
     public void Update(bool? online = null, int? pending = null, DateTimeOffset? lastSync = null, string? error = null) =>
         Dispatcher.UIThread.Post(() =>

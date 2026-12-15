@@ -15,6 +15,9 @@ public static class TestApp
     {
         // Base SQLite temporal: la prueba no toca la base real del puesto.
         App.Args = [$"--Desktop:DatabasePath={DatabasePath}", "--Desktop:SyncIntervalSeconds=2"];
+        // El registro de conexión tampoco toca la carpeta real del usuario.
+        Pharmacy.Desktop.Services.ConnectionLog.Folder =
+            Path.Combine(Path.GetTempPath(), $"farmacia-ui-log-{Guid.NewGuid():N}");
         return AppBuilder.Configure<App>()
             .UseSkia()
             .WithInterFont()

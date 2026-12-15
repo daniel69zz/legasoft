@@ -90,6 +90,35 @@
     <Setter Property="LetterSpacing" Value="-0.5" />
     <Setter Property="Foreground" Value="{StaticResource Brand}" />
   </Style>
+  <!-- Punto de venta, estilo «Mostrador claro»: total grande, cambio resaltado y cobro rápido -->
+  <Style Selector="Border.total">
+    <Setter Property="Background" Value="{StaticResource Canvas}" />
+    <Setter Property="CornerRadius" Value="12" />
+    <Setter Property="Padding" Value="16,12" />
+  </Style>
+  <Style Selector="TextBlock.total">
+    <Setter Property="FontSize" Value="40" />
+    <Setter Property="FontWeight" Value="Bold" />
+    <Setter Property="LetterSpacing" Value="-1" />
+    <Setter Property="Foreground" Value="{StaticResource Ink}" />
+  </Style>
+  <Style Selector="Border.change">
+    <Setter Property="Background" Value="{StaticResource BrandSoft}" />
+    <Setter Property="CornerRadius" Value="12" />
+    <Setter Property="Padding" Value="16,12" />
+  </Style>
+  <Style Selector="Button.cash">
+    <Setter Property="HorizontalAlignment" Value="Stretch" />
+    <Setter Property="HorizontalContentAlignment" Value="Center" />
+    <Setter Property="MinHeight" Value="48" />
+    <Setter Property="Margin" Value="4" />
+    <Setter Property="FontSize" Value="15" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+  </Style>
+  <Style Selector="Button.pay">
+    <Setter Property="MinHeight" Value="56" />
+    <Setter Property="FontSize" Value="17" />
+  </Style>
   <Style Selector="TextBlock.error">
     <Setter Property="Foreground" Value="{StaticResource Danger}" />
     <Setter Property="FontWeight" Value="Medium" />

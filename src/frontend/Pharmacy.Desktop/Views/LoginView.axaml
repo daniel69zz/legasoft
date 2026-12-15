@@ -21,14 +21,14 @@
               <TextBlock Text="FEFO y lotes vencidos" Foreground="{StaticResource PineText}" FontSize="12" />
             </Border>
             <Border Classes="badge" Background="Transparent" BorderBrush="#3A5E56" BorderThickness="1" Margin="0,0,8,8" Padding="10,4">
-              <TextBlock Text="Outbox + sincronización" Foreground="{StaticResource PineText}" FontSize="12" />
+              <TextBlock Text="Funciona sin Internet" Foreground="{StaticResource PineText}" FontSize="12" />
             </Border>
             <Border Classes="badge" Background="Transparent" BorderBrush="#3A5E56" BorderThickness="1" Margin="0,0,8,8" Padding="10,4">
               <TextBlock Text="Roles y auditoría" Foreground="{StaticResource PineText}" FontSize="12" />
             </Border>
           </WrapPanel>
         </StackPanel>
-        <TextBlock Grid.Row="1" Text="Prototipo inicial · Legasoft · UCB 2026" Foreground="{StaticResource PineMuted}"
+        <TextBlock Grid.Row="1" Text="Legasoft · UCB 2026" Foreground="{StaticResource PineMuted}"
                    FontSize="12" Margin="72,0,72,32" />
       </Grid>
     </Border>
@@ -41,7 +41,7 @@
           <TextBlock Classes="muted" TextWrapping="Wrap">
             <Run Text="Puesto" />
             <Run Text="{Binding DeviceId, Mode=OneWay}" FontWeight="SemiBold" />
-            <Run Text="· servidor" />
+            <Run Text="· conectado a" />
             <Run Text="{Binding Server, Mode=OneWay}" />
           </TextBlock>
         </StackPanel>
@@ -57,9 +57,11 @@
                 HorizontalContentAlignment="Center" Command="{Binding LoginCommand}" IsDefault="True" />
         <ProgressBar IsIndeterminate="True" IsVisible="{Binding IsBusy}" />
         <TextBlock Classes="error" Text="{Binding Error}" IsVisible="{Binding Error, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
-        <Border Background="{StaticResource Canvas}" CornerRadius="8" Padding="12" Margin="0,6,0,0">
+        <!-- Solo con el backend de desarrollo (localhost): en producción no se muestran usuarios ni claves -->
+        <Border Background="{StaticResource Canvas}" CornerRadius="8" Padding="12" Margin="0,6,0,0"
+                IsVisible="{Binding IsDevelopment}">
           <TextBlock Classes="muted" TextWrapping="Wrap" LineHeight="18"
-                     Text="Usuarios de demostración: admin, cajero1, cajero2, farmaceutico, gerente, contadora, operaciones, almacen. Contraseña de demo en appsettings.json (Seed:DemoPassword)." />
+                     Text="Entorno de desarrollo. Usuarios de demostración: admin, cajero1, cajero2, farmaceutico, gerente, contadora, operaciones y almacen, con la contraseña de demostración." />
         </Border>
       </StackPanel>
     </Border>

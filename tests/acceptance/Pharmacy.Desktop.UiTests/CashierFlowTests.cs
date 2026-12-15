@@ -24,6 +24,8 @@ public class CashierFlowTests
     [Trait("Requirement", "RF-001")]
     [Trait("Requirement", "RF-052")]
     [Trait("Requirement", "RF-037")]
+    [Trait("Requirement", "RF-044")]
+    [Trait("Requirement", "RF-045")]
     [Trait("Requirement", "RF-058")]
     [Trait("JiraIssue", "SCRUM-101")]
     [Trait("Requirement", "RF-016")]
@@ -61,7 +63,13 @@ public class CashierFlowTests
         pos.AddCommand.Execute(paracetamol);
         pos.Cart.Single().Quantity = 130;
         pos.AddCommand.Execute(pos.Results.Single(r => r.Code == "P-0004"));
-        pos.CashReceived = 100m;
+        // Cobro rápido: «Exacto» cobra el total y el billete de Bs 100 deja el cambio a la vista.
+        pos.PayWithCommand.Execute("Exacto");
+        Assert.Equal(pos.TotalToPay, pos.CashReceived);
+        Assert.Equal(0m, pos.ChangePreview);
+        pos.PayWithCommand.Execute("100");
+        Assert.Equal(100m, pos.CashReceived);
+        Assert.Equal(100m - pos.TotalToPay, pos.ChangePreview);
         await Settle();
         Capture(window, "02-carrito");
         await pos.ConfirmCommand.ExecuteAsync(null);

@@ -29,6 +29,12 @@ public sealed partial class CatalogViewModel(ApiClient api, SyncWorker sync) : V
 
     public ObservableCollection<ProductDto> Products { get; } = [];
 
+    // Listas fijas de los combos (CatalogOptions).
+    public ObservableCollection<string> Presentations { get; } = new(CatalogOptions.Presentations);
+    public ObservableCollection<string> Laboratories { get; } = new(CatalogOptions.Laboratories);
+    public ObservableCollection<string> Categories { get; } = new(CatalogOptions.Categories);
+    public ObservableCollection<string> Locations { get; } = new(CatalogOptions.Locations);
+
     public bool IsEditing => Selected is not null;
     public string FormTitle => IsEditing ? "Modificar medicamento (RF-010)" : "Registrar medicamento (RF-009)";
 
@@ -41,6 +47,11 @@ public sealed partial class CatalogViewModel(ApiClient api, SyncWorker sync) : V
         OnPropertyChanged(nameof(IsEditing));
         OnPropertyChanged(nameof(FormTitle));
         if (value is null) return;
+        // Un valor guardado que no está en la lista fija se agrega para que el combo lo muestre.
+        Include(Presentations, value.Presentation);
+        Include(Laboratories, value.Laboratory);
+        Include(Categories, value.Category);
+        Include(Locations, value.Location);
         Code = value.Code;
         Name = value.Name;
         ActiveIngredient = value.ActiveIngredient;
@@ -52,6 +63,11 @@ public sealed partial class CatalogViewModel(ApiClient api, SyncWorker sync) : V
         SalePrice = value.SalePrice;
         MinimumStock = value.MinimumStock;
         Location = value.Location;
+    }
+
+    private static void Include(ObservableCollection<string> options, string value)
+    {
+        if (!string.IsNullOrWhiteSpace(value) && !options.Contains(value)) options.Add(value);
     }
 
     private async Task LoadAsync()
@@ -78,8 +94,10 @@ public sealed partial class CatalogViewModel(ApiClient api, SyncWorker sync) : V
         var editing = Selected;
         return RunAsync(async () =>
         {
-            var request = new SaveProductRequest(Code, Name, ActiveIngredient, Concentration, Presentation, Laboratory,
-                Category, RequiresPrescription, SalePrice ?? 0, (int)(MinimumStock ?? 0), Location);
+            // Un combo sin selección devuelve null a la propiedad.
+            var request = new SaveProductRequest(Code, Name, ActiveIngredient, Concentration, Presentation ?? "",
+                Laboratory ?? "", Category ?? "", RequiresPrescription, SalePrice ?? 0, (int)(MinimumStock ?? 0),
+                Location ?? "");
             var saved = editing is null
                 ? await api.CreateProductAsync(request)
                 : await api.UpdateProductAsync(editing.Id, request);
