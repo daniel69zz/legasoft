@@ -60,6 +60,7 @@ dotnet test Pharmacy.sln --filter "Requirement=RF-107"
 | RNF-005 | HU-T03 | SCRUM-38 | Desktop (Punto de venta) | CP-RNF-005 | Protocolo con usuarios: `docs/calidad/prueba-usabilidad-venta.md` |
 | RNF-006 | HU-T04 | SCRUM-39 | Sync Worker (`NextDelay`, máximo 5 min), `ViewModelBase` (aviso sin conexión) | CP-RNF-006 | `ContinuityTests`, `CashierFlowTests` sin backend |
 | RNF-007 | HU-T05 | SCRUM-40 | Pipeline de CI (`tools/Complexity`, umbral 10 por método) | CP-RNF-007 | Paso «Complejidad ciclomática» de `dotnet.yml` |
+| RNF-007 | HU-T05 | SCRUM-131 · ADR-004 | Regla de dependencias de Clean Architecture en `Pharmacy.Domain` y `Pharmacy.Application` | CP-RNF-007 | `ArchitectureTests` |
 | RNF-008 | HU-T06 | SCRUM-41 | Business Service (`BackupScheduler`, `BackupHealth` en `/internal/alerts`), `deploy/vps/respaldo-completo.sh` | CP-RNF-008 | `Sprint3ApiTests`; simulacro en `docs/calidad/respaldo-y-restauracion.md` |
 
 ## Historia Jira → modelo de datos

@@ -13,6 +13,9 @@ Cada puesto de caja guarda además una copia local en SQLite (ADR-002).
 Para entender de qué trata cada grupo de tablas, con ejemplos del negocio, lee
 [`contexto-tablas.md`](contexto-tablas.md).
 
+El análisis de normalización (1FN, 2FN y 3FN tabla por tabla, con la desnormalización
+controlada y su justificación) está en [`normalizacion-3fn.md`](normalizacion-3fn.md).
+
 ## Migraciones
 
 | Servicio | Schemas | Migración | Historial |

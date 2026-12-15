@@ -9,6 +9,7 @@ el modelo C4 (niveles 1 al 3) y registrada con decisiones de arquitectura (ADR).
 | `DOC3-arquitectura-modelo-c4-v3.docx` | `LGS-ARQ-001` | Fuente editable del Documento 3 |
 | `documento-arquitectura.tex` | — | Plantilla LaTeX institucional de arquitectura |
 | `adr-plantilla.tex` | `LGS-ADR-NNN` | Plantilla LaTeX institucional de ADR |
+| `clean-architecture.md` | — | Capas de Clean Architecture, regla de dependencias, puertos y adaptadores |
 
 Los diagramas (Figuras 1 a 4) están en [`modelos/c4/`](../../modelos/c4/).
 
