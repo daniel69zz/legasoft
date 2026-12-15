@@ -1,130 +1,292 @@
-%% BPMN — Modelo de proceso de negocio AS-IS / TO-BE (plantilla)
+%% BPMN — Modelos de proceso de negocio AS-IS / TO-BE de la farmacéutica
 %% Compilar: tectonic -X compile bpmn-proceso.tex
 \documentclass[11pt,a4paper]{article}
 \usepackage{../../docs/latex/legasoft}
 \usepackage{../../docs/latex/legasoft-diagramas}
 
-\lgtitulo{BPMN: modelo de proceso de negocio}
-\lgtituloCorto{BPMN — Proceso}
+\lgtitulo{BPMN: modelos de proceso de negocio}
+\lgtituloCorto{BPMN — Procesos}
 \lgcodigo{LGS-MOD-BPMN-1}
-\lgversion{0.1}
-\lgestado{Plantilla}
-\lgfecha{\campo{fecha}}
+\lgversion{1.0}
+\lgestado{Vigente}
+\lgfecha{04/12/2026}
 \lgautor{\lgDirector\ (\lgDirectorRol)}
+
+% Carril horizontal: \carril{y superior}{y inferior}{nombre}{x final}
+\newcommand{\carril}[4]{%
+  \draw[bpmncarril] (-1.7,#1) rectangle (#4,#2);
+  \draw[lgBorde, line width=0.8pt] (-1.0,#1) -- (-1.0,#2);
+  \node[bpmncarrilrot] at (-1.35,{(#1+#2)/2}) {#3};}
+% Marca de hallazgo sobre una tarea del AS-IS
+\newcommand{\hallazgo}[2]{%
+  \node[font=\sffamily\scriptsize\bfseries, text=white, fill=lgAmbar, rounded corners=2pt,
+        inner sep=1.6pt, anchor=south east] at (#1) {#2};}
 
 \begin{document}
 
 \begin{center}
-{\sffamily\bfseries\LARGE\color{lgPrimario} BPMN: modelo de proceso de negocio\par}
+{\sffamily\bfseries\LARGE\color{lgPrimario} BPMN: modelos de proceso de negocio\par}
 \vspace{2pt}
-{\sffamily\normalsize\color{lgGris} \campo{nombre del proceso} · Legasoft\par}
+{\sffamily\normalsize\color{lgGris} Abastecimiento, venta y caja de la farmacéutica · Legasoft\par}
 \end{center}
 \vspace{6pt}
 {\color{lgBorde}\hrule height 0.8pt}
 \vspace{10pt}
 
-\begin{porcompletar}[Cómo usar esta plantilla]
-El diagnóstico de procesos es el punto de partida de toda intervención de
-Legasoft. Se modela primero el proceso actual (\textbf{AS-IS}) para hacer
-visibles las tareas manuales y las ineficiencias, y después el proceso propuesto
-(\textbf{TO-BE}) que incorpora la digitalización. Duplique la sección del
-diagrama para representar cada uno.
-\end{porcompletar}
+La farmacéutica está en preapertura: todavía no vende, pero ya cotiza, compra, carga el
+inventario de apertura y controla los gastos con hojas Excel y registros manuales
+(Documento~1, \texttt{LGS-ENT-001}). Este documento modela ese proceso actual
+(\textbf{AS-IS}), los hallazgos que se observaron en las entrevistas y los procesos
+propuestos (\textbf{TO-BE}) tal como quedaron implementados en el sistema al cierre del
+Sprint~3: abastecimiento, venta en el punto de venta y cierre y entrega de caja.
 
 % =============================================================================
-\section*{Proceso actual (AS-IS)}
+\section*{1. Proceso actual (AS-IS): compras, inventario y gastos de preapertura}
 
 \begin{figure}[H]
 \centering
 \ajustaancho{%
 \begin{tikzpicture}[bpmn, x=1cm, y=1cm]
+  \carril{1.4}{-1.4}{Gerente de\\Operaciones}{21.8}
+  \carril{-1.4}{-4.2}{Gerencia\\General}{21.8}
+  \carril{-4.2}{-7.0}{Contadora}{21.8}
 
-  % --- Carril 1: solicitante -----------------------------------------------
-  \node[bpmninicio] (ini) at (0,0) {};
-  \node[bpmnetq, below=1pt of ini, fill=none] {\campo{solicitud recibida}};
+  % Operaciones
+  \node[bpmninicio] (o0) at (0,0) {};
+  \node[bpmnetq, below=1pt of o0, fill=none, align=center] {necesidad\\de compra};
+  \node[bpmntarea] (o1) at (2.7,0) {Cotizar con proveedores por teléfono};
+  \node[bpmntarea] (o2) at (6.1,0) {Registrar la compra en su planilla Excel};
+  \node[bpmntarea] (o3) at (9.5,0) {Recibir y contar la mercadería a mano};
+  \node[bpmntarea] (o4) at (12.9,0) {Actualizar el stock en la planilla de Operaciones};
+  \hallazgo{o2.north east}{H-02}
+  \hallazgo{o3.north east}{H-04}
+  \hallazgo{o4.north east}{H-03}
 
-  \node[bpmntarea, right=1.1cm of ini] (t1) {\campo{Registrar solicitud (manual)}};
-  \node[bpmntarea, right=1.1cm of t1]  (t2) {\campo{Verificar datos}};
-  \node[bpmngateway, right=1.1cm of t2] (g1) {};
-  \node[bpmnetq, above=2pt of g1, fill=none] {\campo{¿completa?}};
+  % Gerencia
+  \node[bpmninicio] (g0) at (0,-2.8) {};
+  \node[bpmnetq, below=1pt of g0, fill=none, align=center] {gasto o\\precio nuevo};
+  \node[bpmntarea] (g1) at (2.7,-2.8) {Registrar gastos y precios en su propia planilla};
+  \node[bpmntarea] (g2) at (6.1,-2.8) {Enviar su archivo a Contabilidad};
+  \hallazgo{g1.north east}{H-03}
 
-  \node[bpmntarea, right=1.4cm of g1] (t3) {\campo{Aprobar y archivar}};
-  \node[bpmnfin, right=1.1cm of t3] (fin) {};
-  \node[bpmnetq, below=1pt of fin, fill=none] {\campo{proceso cerrado}};
+  % Contadora
+  \node[bpmntarea] (c1) at (9.5,-5.6) {Recibir un archivo por área};
+  \node[bpmntarea] (c2) at (12.9,-5.6) {Unificar las hojas a mano};
+  \node[bpmngateway] (cg) at (15.9,-5.6) {};
+  \node[bpmnetq, below=2pt of cg] {¿cuadran?};
+  \node[bpmntarea] (c3) at (18.6,-5.6) {Elaborar el saldo y el reporte};
+  \node[bpmnfin] (cf) at (21.0,-5.6) {};
+  \node[bpmnetq, below=1pt of cf, align=center] {reporte con\\24 a 48 h de retraso};
+  \hallazgo{c2.north east}{H-01}
 
-  \node[bpmntarea, below=1.3cm of g1] (t4) {\campo{Solicitar corrección}};
-
-  % --- Flujos ---------------------------------------------------------------
-  \draw[bpmnflujo] (ini) -- (t1);
-  \draw[bpmnflujo] (t1) -- (t2);
-  \draw[bpmnflujo] (t2) -- (g1);
-  \draw[bpmnflujo] (g1) -- (t3) node[bpmnetq, pos=0.45] {sí};
-  \draw[bpmnflujo] (t3) -- (fin);
-  \draw[bpmnflujo] (g1) -- (t4) node[bpmnetq, pos=0.5] {no};
-  \draw[bpmnflujo] (t4.west) -- ++(-1.0,0) |- (t2.south);
-
+  \draw[bpmnflujo] (o0) -- (o1);
+  \draw[bpmnflujo] (o1) -- (o2);
+  \draw[bpmnflujo] (o2) -- (o3);
+  \draw[bpmnflujo] (o3) -- (o4);
+  \draw[bpmnflujo] (g0) -- (g1);
+  \draw[bpmnflujo] (g1) -- (g2);
+  \draw[bpmnmensaje] (o4.south) -- ++(0,-1.0) -| node[bpmnetq, pos=0.25] {archivo por correo} (c1.north);
+  \draw[bpmnmensaje] (g2.south) |- node[bpmnetq, pos=0.75] {archivo por correo} (c1.west);
+  \draw[bpmnflujo] (c1) -- (c2);
+  \draw[bpmnflujo] (c2) -- (cg);
+  \draw[bpmnflujo] (cg) -- (c3) node[bpmnetq, pos=0.45] {sí};
+  \draw[bpmnflujo] (c3) -- (cf);
+  \draw[bpmnmensaje] (cg.north) -- ++(0,2.2) -| node[bpmnetq, pos=0.2] {no: pedir correcciones a cada área} (o4.east |- 0,-0.3) -- (o4.east);
 \end{tikzpicture}}
-\caption{Proceso actual. Las tareas marcadas como manuales son las candidatas a
-digitalización.}
+\caption{Proceso actual. Cada área mantiene su propia planilla y la Contadora consolida a
+mano. Las etiquetas H-01 a H-04 señalan dónde aparece cada hallazgo (sección 2).}
 \end{figure}
 
 % =============================================================================
-\Needspace*{20\baselineskip}
-\section*{Hallazgos del diagnóstico}
+\Needspace*{30\baselineskip}
+\section*{2. Hallazgos del diagnóstico}
 
 \begin{center}
-\begin{tabularx}{\linewidth}{@{}C{1.7cm} Y L{3.4cm}@{}}
+\begin{tabularx}{\linewidth}{@{}C{1.3cm} Y L{3.6cm} L{3.4cm}@{}}
 \toprule
 \sffamily\bfseries\color{lgPrimario}ID &
 \sffamily\bfseries\color{lgPrimario}Hallazgo &
-\sffamily\bfseries\color{lgPrimario}Consecuencia observada \\
+\sffamily\bfseries\color{lgPrimario}Consecuencia observada &
+\sffamily\bfseries\color{lgPrimario}Respuesta en el TO-BE \\
 \midrule
-H-01 & \campo{tarea manual o repetitiva identificada} & \campo{tiempo, error o retrabajo} \\
-H-02 & \campo{registro disperso o duplicado}          & \campo{información no confiable} \\
-H-03 & \campo{falta de control o trazabilidad}        & \campo{imposibilidad de auditar} \\
+H-01 & La Contadora recibe una hoja Excel por área y las unifica a mano (Lic.\ Carla Mamani) &
+  Un saldo o reporte confiable tarda de 24 a 48 horas & Base central única; reportes y cierre diario al instante (HU-18) \\
+H-02 & No queda registro de quién cambió un precio o una cantidad, cuándo ni por qué (Ing.\ Marcos Choque) &
+  No se puede reconstruir el origen de un error & Bitácora de auditoría inalterable (HU-20) \\
+H-03 & Gerencia, Contabilidad y Operaciones llevan planillas separadas con datos distintos (Rodrigo, Ing.\ Choque) &
+  Precios, stock y proveedores duplicados e inconsistentes & Un solo catálogo e inventario, sincronizado entre puestos (HU-05, HU-22) \\
+H-04 & La recepción se cuenta a mano, sin verificar contra el pedido ni separar lo dañado &
+  Faltantes y productos dañados entran al stock & Recepción con cantidad buena y dañada, lote y vencimiento (HU-09) \\
 \bottomrule
 \end{tabularx}
-\captionof{table}{Hallazgos que justifican la propuesta de mejora.}
+\captionof{table}{Hallazgos de las entrevistas ENT-001 y ENT-002 (Documento~1) y cómo los resuelve el sistema.}
 \end{center}
 
 % =============================================================================
 \Needspace*{20\baselineskip}
-\section*{Proceso propuesto (TO-BE)}
+\section*{3. Proceso propuesto (TO-BE): abastecimiento}
 
 \begin{figure}[H]
 \centering
 \ajustaancho{%
 \begin{tikzpicture}[bpmn, x=1cm, y=1cm]
+  \carril{1.4}{-1.4}{Gerente de\\Operaciones}{20.6}
+  \carril{-1.4}{-4.2}{Sistema\\Legasoft}{20.6}
+  \carril{-4.2}{-7.0}{Contadora y\\Gerencia}{20.6}
 
-  \node[bpmninicio] (ini2) at (0,0) {};
-  \node[bpmnetq, below=1pt of ini2, fill=none] {\campo{solicitud en línea}};
+  \node[bpmntarea] (s0) at (0.9,-2.8) {Notification Worker: alerta por correo};
+  \node[bpmninicio] (o0) at (0.9,0) {};
+  \node[bpmnetq, above=1pt of o0, fill=none, align=center] {stock mínimo o\\vence en 60 días};
+  \node[bpmntarea] (o1) at (3.6,0) {Comparar precios de los proveedores};
+  \node[bpmntarea] (o2) at (7.0,0) {Registrar la compra};
+  \node[bpmntarea] (o3) at (10.4,0) {Recibir: cantidad buena, dañada, lote y vencimiento};
 
-  \node[bpmntarea, right=1.1cm of ini2] (u1) {\campo{Registrar en el sistema}};
-  \node[bpmntarea, right=1.1cm of u1]  (u2) {\campo{Validación automática}};
-  \node[bpmngateway, right=1.1cm of u2] (g2) {};
-  \node[bpmnetq, above=2pt of g2, fill=none] {\campo{¿válida?}};
+  \node[bpmntarea] (s1) at (7.0,-2.8) {Guardar la compra y el precio del proveedor};
+  \node[bpmntarea] (s2) at (10.4,-2.8) {Sumar al stock solo lo recibido en buen estado};
+  \node[bpmntarea] (s3) at (13.8,-2.8) {Registrar en la auditoría (usuario, fecha, motivo)};
+  \node[bpmntarea] (s4) at (17.2,-2.8) {Publicar el lote nuevo a los puestos};
+  \node[bpmnfin] (sf) at (19.8,-2.8) {};
+  \node[bpmnetq, below=1pt of sf, align=center] {stock igual\\en todos};
 
-  \node[bpmntarea, right=1.4cm of g2] (u3) {\campo{Aprobar con registro de auditoría}};
-  \node[bpmnfin, right=1.1cm of u3] (fin2) {};
+  \node[bpmntarea] (c1) at (13.8,-5.6) {Consultar compras, inventario y cierre diario};
+  \node[bpmnfin] (cf) at (17.2,-5.6) {};
+  \node[bpmnetq, below=1pt of cf, align=center] {información\\consolidada al instante};
 
-  \node[bpmntarea, below=1.3cm of g2] (u4) {\campo{Notificar al solicitante}};
-
-  \draw[bpmnflujo] (ini2) -- (u1);
-  \draw[bpmnflujo] (u1) -- (u2);
-  \draw[bpmnflujo] (u2) -- (g2);
-  \draw[bpmnflujo] (g2) -- (u3) node[bpmnetq, pos=0.45] {sí};
-  \draw[bpmnflujo] (u3) -- (fin2);
-  \draw[bpmnflujo] (g2) -- (u4) node[bpmnetq, pos=0.5] {no};
-  \draw[bpmnmensaje] (u4.west) -- ++(-1.0,0) |- (u1.south);
-
+  \draw[bpmnmensaje] (s0) -- (o0);
+  \draw[bpmnflujo] (o0) -- (o1);
+  \draw[bpmnflujo] (o1) -- (o2);
+  \draw[bpmnflujo] (o2) -- (o3);
+  \draw[bpmnflujo] (o2) -- (s1);
+  \draw[bpmnflujo] (o3) -- (s2);
+  \draw[bpmnflujo] (s2) -- (s3);
+  \draw[bpmnflujo] (s3) -- (s4);
+  \draw[bpmnflujo] (s4) -- (sf);
+  \draw[bpmnmensaje] (s3) -- node[bpmnetq, pos=0.5] {reportes} (c1);
+  \draw[bpmnflujo] (c1) -- (cf);
 \end{tikzpicture}}
-\caption{Proceso propuesto con validación automática, notificación al solicitante
-y registro de auditoría.}
+\caption{Abastecimiento con el sistema. La compra y la recepción actualizan el inventario
+y la auditoría sin planillas intermedias, y la Contadora consulta la información
+consolidada en el momento (HU-08, HU-09, HU-10, HU-18 y HU-20).}
 \end{figure}
 
 % =============================================================================
 \Needspace*{20\baselineskip}
-\section*{Notación empleada}
+\section*{4. Proceso propuesto (TO-BE): venta en el punto de venta}
+
+\begin{figure}[H]
+\centering
+\ajustaancho{%
+\begin{tikzpicture}[bpmn, x=1cm, y=1cm]
+  \carril{2.9}{-1.4}{Cajero}{20.4}
+  \carril{-1.4}{-4.2}{Aplicación\\del puesto}{20.4}
+  \carril{-4.2}{-7.0}{Servidor}{20.4}
+
+  \node[bpmninicio] (k0) at (0,0) {};
+  \node[bpmnetq, below=1pt of k0, fill=none, align=center] {inicio\\del turno};
+  \node[bpmntarea] (k1) at (2.6,0) {Iniciar sesión en el puesto};
+  \node[bpmntarea] (v1) at (2.6,-5.6) {Identity: equipo autorizado, bloqueo y asistencia};
+  \node[bpmntarea] (k2) at (5.9,0) {Abrir la caja con el monto inicial};
+  \node[bpmntarea] (k3) at (9.2,0) {Buscar y agregar los productos};
+  \node[bpmntarea] (a1) at (9.2,-2.8) {Elegir lotes por FEFO y bloquear vencidos};
+  \node[bpmngateway] (kg) at (12.0,0) {};
+  \node[bpmnetq, anchor=south west, fill=none] at (kg.north east) {¿receta?};
+  \node[bpmntarea] (k4) at (12.0,1.9) {Registrar médico, paciente y fecha};
+  \node[bpmntarea] (k5) at (14.8,0) {Cobrar en efectivo y entregar el cambio};
+  \node[bpmntarea] (a2) at (14.8,-2.8) {Guardar venta, stock, caja y Outbox; emitir recibo};
+  \node[bpmntarea] (a3) at (18.0,-2.8) {Sync Worker: enviar el Outbox};
+  \node[bpmntarea] (v2) at (18.0,-5.6) {Sync y Business: registrar y publicar el stock};
+  \node[bpmnfin] (kf) at (18.0,0) {};
+  \node[bpmnetq, above=1pt of kf, align=center] {venta registrada\\y recibo entregado};
+
+  \draw[bpmnflujo] (k0) -- (k1);
+  \draw[bpmnmensaje] (k1.south) -- node[bpmnetq, pos=0.5, align=center] {HTTPS + JWT} (v1.north);
+  \draw[bpmnflujo] (k1) -- (k2);
+  \draw[bpmnflujo] (k2) -- (k3);
+  \draw[bpmnflujo] (k3) -- (a1);
+  \draw[bpmnflujo] (a1) -| (kg);
+  \draw[bpmnflujo] (kg) -- (k4) node[bpmnetq, pos=0.5] {sí};
+  \draw[bpmnflujo] (k4) -| (k5);
+  \draw[bpmnflujo] (kg) -- (k5) node[bpmnetq, pos=0.45] {no};
+  \draw[bpmnflujo] (k5) -- (a2);
+  \draw[bpmnflujo] (a2) -- (kf);
+  \draw[bpmnflujo] (a2) -- (a3);
+  \draw[bpmnmensaje] (a3) -- node[bpmnetq, pos=0.5, align=center] {con conexión;\\si no, reintenta} (v2);
+\end{tikzpicture}}
+\caption{Venta. El puesto registra la venta en su base local aunque no haya Internet; el
+Sync Worker la envía después y el servidor publica el cambio de stock para los demás
+puestos (HU-03, HU-04, HU-11, HU-12, HU-25 y HU-22).}
+\end{figure}
+
+% =============================================================================
+\Needspace*{20\baselineskip}
+\section*{5. Proceso propuesto (TO-BE): cierre y entrega de caja}
+
+\begin{figure}[H]
+\centering
+\ajustaancho{%
+\begin{tikzpicture}[bpmn, x=1cm, y=1cm]
+  \carril{2.9}{-1.4}{Cajero\\saliente}{20.6}
+  \carril{-1.4}{-4.2}{Sistema}{20.6}
+  \carril{-4.2}{-7.0}{Cajero\\entrante}{20.6}
+
+  \node[bpmninicio] (s0) at (0,0) {};
+  \node[bpmnetq, below=1pt of s0, fill=none, align=center] {fin\\del turno};
+  \node[bpmntarea] (s1) at (2.7,0) {Contar el efectivo por denominación};
+  \node[bpmntarea] (y1) at (6.0,-2.8) {Calcular lo esperado y la diferencia};
+  \node[bpmngateway] (sg) at (9.0,0) {};
+  \node[bpmnetq, left=2pt of sg] {¿diferencia?};
+  \node[bpmntarea] (s2) at (9.0,1.9) {Justificar la diferencia (obligatorio)};
+  \node[bpmntarea] (s3) at (12.0,0) {Cerrar el turno y entregar el efectivo};
+  \node[bpmntarea] (y2) at (12.0,-2.8) {Registrar el cierre en caja y auditoría};
+  \node[bpmntarea] (e1) at (15.0,-5.6) {Contar el efectivo recibido};
+  \node[bpmngateway] (eg) at (17.6,-5.6) {};
+  \node[bpmnetq, below=2pt of eg] {¿conforme?};
+  \node[bpmntarea] (e2) at (17.6,-2.8) {Confirmar la entrega; la caja queda a su nombre};
+  \node[bpmnfin] (ef) at (19.9,-2.8) {};
+  \node[bpmnetq, above=1pt of ef, align=center] {caja\\entregada};
+
+  \draw[bpmnflujo] (s0) -- (s1);
+  \draw[bpmnflujo] (s1) |- (y1);
+  \draw[bpmnflujo] (y1) -| (sg);
+  \draw[bpmnflujo] (sg) -- (s2) node[bpmnetq, pos=0.5] {sí};
+  \draw[bpmnflujo] (s2) -| (s3);
+  \draw[bpmnflujo] (sg) -- (s3) node[bpmnetq, pos=0.45] {no};
+  \draw[bpmnflujo] (s3) -- (y2);
+  \draw[bpmnmensaje] (y2) |- node[bpmnetq, pos=0.75] {aviso de entrega} (e1);
+  \draw[bpmnflujo] (e1) -- (eg);
+  \draw[bpmnflujo] (eg) -- (e2) node[bpmnetq, pos=0.5] {sí};
+  \draw[bpmnflujo] (e2) -- (ef);
+  \draw[bpmnmensaje] (eg.east) -- (19.25,-5.6) -- node[bpmnetq, pos=0.1, align=center] {no: volver\\a contar} (19.25,2.75) -- (2.7,2.75) -- (s1.north);
+\end{tikzpicture}}
+\caption{Cierre y entrega de caja entre turnos: conteo por denominación, justificación
+obligatoria de diferencias y conformidad del cajero entrante (HU-15 y HU-16).}
+\end{figure}
+
+% =============================================================================
+\Needspace*{20\baselineskip}
+\section*{6. Comparación AS-IS / TO-BE}
+
+\begin{center}
+\begin{tabularx}{\linewidth}{@{}L{3.2cm} Y Y@{}}
+\toprule
+\sffamily\bfseries\color{lgPrimario}Aspecto &
+\sffamily\bfseries\color{lgPrimario}AS-IS (preapertura) &
+\sffamily\bfseries\color{lgPrimario}TO-BE (sistema) \\
+\midrule
+Consolidación & Manual, de 24 a 48 horas & Automática; el cierre diario está disponible al terminar el día \\
+Registro de datos & Una planilla por área & Una base central; cada puesto con su copia local sincronizada \\
+Trazabilidad & Ninguna & Usuario, equipo, fecha, hora y motivo en una bitácora que no se puede editar \\
+Recepción de compras & Conteo a mano & Cantidad buena y dañada, lote y vencimiento; solo lo bueno entra al stock \\
+Vencimientos & Sin control definido & Alertas por correo con 60 días de anticipación y venta por FEFO \\
+Dependencia de Internet & No aplica (sin sistema) & La venta y la caja siguen funcionando sin conexión \\
+\bottomrule
+\end{tabularx}
+\captionof{table}{Comparación entre el proceso actual y el propuesto.}
+\end{center}
+
+% =============================================================================
+\Needspace*{20\baselineskip}
+\section*{7. Notación empleada}
 
 \begin{center}
 \begin{tabularx}{\linewidth}{@{}L{4.2cm} Y@{}}
@@ -132,21 +294,23 @@ y registro de auditoría.}
 \sffamily\bfseries\color{lgPrimario}Elemento &
 \sffamily\bfseries\color{lgPrimario}Significado \\
 \midrule
+Carril                    & Participante responsable de las tareas de esa franja. \\
 Círculo de borde fino     & Evento de inicio: qué dispara el proceso. \\
 Rectángulo redondeado     & Tarea o actividad realizada por un responsable. \\
 Rombo                     & Compuerta de decisión; las salidas se rotulan con la condición. \\
-Círculo de borde gruesa   & Evento de fin: estado en que termina el proceso. \\
+Círculo de borde grueso   & Evento de fin: estado en que termina el proceso. \\
 Flecha continua           & Flujo de secuencia dentro del proceso. \\
 Flecha discontinua        & Flujo de mensaje entre participantes distintos. \\
+Etiqueta H-0n             & Punto del AS-IS donde aparece un hallazgo. \\
 \bottomrule
 \end{tabularx}
 \captionof{table}{Elementos BPMN utilizados en los modelos de Legasoft.}
 \end{center}
 
 \begin{nota}[Alcance de la propuesta]
-La comparación AS-IS / TO-BE sustenta la propuesta de mejora ante el cliente. La
-digitalización debe ser proporcional al problema: si una tarea manual no genera
-error ni retrabajo medible, automatizarla no aporta un beneficio verificable.
+La digitalización es proporcional al problema: cada tarea del TO-BE responde a un hallazgo
+del AS-IS o a un requisito validado con el cliente en el Documento~1. Los procesos
+TO-BE describen el sistema tal como quedó implementado al cierre del Sprint~3.
 \end{nota}
 
 \end{document}
