@@ -17,14 +17,15 @@ docker compose -p farmacia -f docker-compose.yml -f deploy/vps/docker-compose.vp
   up -d --build --remove-orphans
 
 for _ in $(seq 1 40); do
-  if curl -fsS "http://127.0.0.1:${GATEWAY_PORT:-5100}/health" >/dev/null; then
-    echo "Gateway saludable en 127.0.0.1:${GATEWAY_PORT:-5100}"
+  if curl -fsS "http://127.0.0.1:${GATEWAY_PORT:-5100}/health" >/dev/null &&
+     curl -fsS "http://127.0.0.1:${PANEL_PORT:-5200}/salud" >/dev/null; then
+    echo "Gateway saludable en 127.0.0.1:${GATEWAY_PORT:-5100} y panel web en 127.0.0.1:${PANEL_PORT:-5200}"
     docker compose -p farmacia ps --format '{{.Service}}: {{.Status}}'
     exit 0
   fi
   sleep 3
 done
 
-echo "El Gateway no respondió a tiempo" >&2
+echo "El Gateway o el panel web no respondieron a tiempo" >&2
 docker compose -p farmacia logs --tail=50 >&2
 exit 1
