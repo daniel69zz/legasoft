@@ -9,7 +9,7 @@ builder.Host.UseSerilog((context, config) =>
 {
     config.ReadFrom.Configuration(context.Configuration)
         .WriteTo.Console(outputTemplate: "[{Timestamp:HH:mm:ss} {Level:u3}] Gateway {Message:lj}{NewLine}{Exception}");
-    // En el VPS también a un archivo por día en el volumen de logs (igual que los servicios).
+    // En el VPS también a un archivo por día en /var/log/farmacia del servidor (igual que los servicios).
     if (context.Configuration["Logs:Directorio"] is { Length: > 0 } directorio)
         config.WriteTo.File(Path.Combine(directorio, "gateway-.log"), rollingInterval: RollingInterval.Day,
             retainedFileCountLimit: 14, fileSizeLimitBytes: 20_000_000, rollOnFileSizeLimit: true,

@@ -9,29 +9,44 @@ x-logging: &logging
   driver: json-file
   options: { max-size: "10m", max-file: "5" }
 
-# Gateway, Identity, Business y Sync escriben además en el volumen "logs" (un archivo por servicio y por día,
-# 14 días), que sobrevive a cada despliegue: /var/lib/docker/volumes/farmacia_logs/_data.
-x-logs-en-volumen: &logs-en-volumen
+# Gateway, Identity, Business y Sync escriben además un archivo por servicio y por día (14 días) en una carpeta
+# del servidor, fuera de Docker: LOGS_DIR de .env, por defecto /var/log/farmacia. Sobrevive a cada despliegue y
+# se lee sin sudo, por ejemplo: tail -f /var/log/farmacia/gateway-$(date +%Y%m%d).log
+x-logs-en-carpeta: &logs-en-carpeta
   logging: *logging
   environment:
     Logs__Directorio: /logs
   volumes:
-    - logs:/logs
+    - ${LOGS_DIR:-/var/log/farmacia}:/logs
+  depends_on:
+    logs-carpeta:
+      condition: service_completed_successfully
 
 services:
+  # Prepara la carpeta de logs en cada despliegue: la crea si falta y se la asigna al usuario «app» (uid 1654)
+  # con el que corren los servicios, que no son root. Termina enseguida; no queda corriendo.
+  logs-carpeta:
+    image: busybox:1.36
+    restart: "no"
+    user: root
+    volumes:
+      - ${LOGS_DIR:-/var/log/farmacia}:/logs
+    command: ["sh", "-c", "chown 1654:1654 /logs && chmod 755 /logs"]
+    logging: *logging
+
   postgres:
     restart: unless-stopped
     ports: !reset []
     logging: *logging
 
-  identity: *logs-en-volumen
-  business: *logs-en-volumen
-  sync: *logs-en-volumen
+  identity: *logs-en-carpeta
+  business: *logs-en-carpeta
+  sync: *logs-en-carpeta
   notification:
     logging: *logging
 
   gateway:
-    <<: *logs-en-volumen
+    <<: *logs-en-carpeta
     ports: !override ["127.0.0.1:${GATEWAY_PORT:-5100}:8080"]
 
   # Panel web: el nginx del servidor lo publica en panel.bell7738.com (deploy/vps/nginx-sitio.conf.template).
@@ -43,6 +58,3 @@ services:
     restart: unless-stopped
     ports: !override ["127.0.0.1:${MAILPIT_PORT:-8025}:8025"]
     logging: *logging
-
-volumes:
-  logs:

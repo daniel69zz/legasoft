@@ -14,7 +14,7 @@ WORKDIR /app
 COPY --from=build /app .
 # SCRUM-36 · HU-23 y SCRUM-41 · HU-T06: carpeta de respaldos del Business Service (volumen en docker-compose).
 RUN mkdir -p /backups && chown app /backups
-# Carpeta de logs en archivo (volumen "logs" en el VPS): el usuario app debe poder escribir.
+# Carpeta de logs en archivo (en el VPS, /var/log/farmacia del servidor): el usuario app debe poder escribir.
 RUN mkdir -p /logs && chown app /logs
 USER app
 EXPOSE 8080
