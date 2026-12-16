@@ -57,6 +57,8 @@ Arriba a la derecha de cada pantalla aparece el estado del puesto:
   ganar espacio; el nombre de cada opción aparece al pasar el mouse. Vuelva a pulsarlo
   para ver el menú completo.
 
+![Menú compacto con un aviso abajo a la izquierda](capturas/15-menu-compacto.png)
+
 ## 2. Iniciar sesión
 
 ![Pantalla de inicio de sesión](capturas/01-inicio-sesion.png)
@@ -290,10 +292,9 @@ Se entra con el mismo usuario y contraseña del sistema.
 
 - El panel solo **consulta**: las ventas, la caja, los usuarios y los parámetros se siguen
   manejando desde el puesto.
-- Los cajeros no entran al panel. El **Administrador** trabaja desde su puesto autorizado:
-  en la web entra solo si el equipo `WEB-ADMIN` figura en `identity.devices` con permiso
-  para el Administrador (lo habilita el equipo técnico); en ese caso ve además la página
-  **Usuarios y equipos** (solo lectura).
+- Los cajeros y el **Administrador** no entran al panel: trabajan desde su puesto
+  autorizado, en la app de escritorio (RF-006 y RF-007). Los usuarios, los equipos y los
+  parámetros se administran desde el puesto del Administrador.
 - La sesión dura lo mismo que en el puesto y se cierra al cerrar la pestaña.
 
 ## 8. Mensajes comunes
