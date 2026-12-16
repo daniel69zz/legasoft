@@ -33,6 +33,11 @@ Opciones comunes:
 | `--gateway` | `https://farmacia.bell7738.com` | Servidor. Solo acepta `https://` (RNF-003) |
 | `--arch` | `x64` en Windows, `arm64` en macOS | Procesador del equipo destino |
 
+## Ícono
+
+El ejecutable de Windows y la ventana usan `src/frontend/Pharmacy.Desktop/Assets/logo-farmacia.ico`, y la app de
+macOS `logo-farmacia.icns` de esta carpeta. Ambos salen del logo de la farmacia (`docs/marca/logo-farmacia`).
+
 ## Instalación en el puesto
 
 - **Windows:** descomprimir el `.zip` (por ejemplo en `C:\LegasoftFarmacia`) y abrir
