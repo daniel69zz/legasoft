@@ -203,7 +203,7 @@ caja(1160, 740, 222, 220, "Volúmenes y logs", ["farmacia_backups", "respaldos a
 zona(20, 1030, 1960, 370, "DESARROLLO Y DESPLIEGUE", "#f7f7fb", "#4b4f8a")
 caja(40, 1075, 240, 110, "Equipo Legasoft", ["rama feature/SCRUM-n", "commits tipo(SCRUM-n)", "pull request revisado"], borde="#4b4f8a")
 caja(330, 1075, 270, 110, "GitHub", ["repositorio daniel69zz/legasoft", "pull requests y tags v1.0 – v3.2"], borde="#4b4f8a")
-caja(650, 1075, 300, 110, "GitHub Actions · Solución .NET", ["compila y corre 199 pruebas xUnit", "cobertura ≥ 70 % · complejidad ≤ 10", "imágenes Docker y prueba del panel"], borde="#4b4f8a")
+caja(650, 1075, 300, 110, "GitHub Actions · Solución .NET", ["compila y corre 200 pruebas xUnit", "cobertura ≥ 70 % · complejidad ≤ 10", "imágenes Docker y prueba del panel"], borde="#4b4f8a")
 caja(1000, 1075, 300, 110, "GitHub Actions · Despliegue", ["al fusionar en main con la CI en verde", "SSH con clave limitada", "→ deploy/vps/deploy.sh"], borde="#4b4f8a")
 caja(330, 1230, 270, 130, "Jira · proyecto SCRUM", ["épicas e historias con Gherkin", "la clave va en ramas, commits,", "PR y pruebas (trazabilidad)"], borde="#4b4f8a")
 caja(650, 1230, 300, 130, "Empaquetado", ["empaquetar-windows.sh → .zip", "empaquetar-macos.sh → .dmg", "uno por puesto, sin instalar .NET", "→ se instalan en los puestos"], borde="#4b4f8a")
