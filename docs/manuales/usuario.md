@@ -40,6 +40,23 @@ Arriba a la derecha de cada pantalla aparece el estado del puesto:
 - **Sin conexión**: el puesto trabaja solo. Puede vender, abrir y cerrar caja e
   inventariar; lo que hizo se envía al volver la conexión.
 
+### 1.4 Mensajes flotantes y menú compacto
+
+- Cuando una operación sale bien (venta, apertura o cierre de caja, egreso, arqueo,
+  descargas), el resultado aparece como un **mensaje flotante** abajo a la izquierda, con
+  el dato clave (por ejemplo, «Venta registrada · Bs 66,50» con el recibo y el cambio).
+  Algunos traen un botón de acción, como **Recibo** o **Abrir**.
+- Los mensajes de éxito se cierran solos a los 5 segundos. Los **avisos** (caja con
+  diferencia, compra recibida con diferencias, trabajo sin conexión) quedan hasta que pulse
+  **×** o la tecla **Esc**. Se muestran como máximo tres a la vez.
+- Los errores de datos (un campo vacío, una receta vencida) siguen apareciendo en la misma
+  pantalla, junto al formulario.
+- Al perder la conexión aparece «Trabajando sin conexión»; al volver, «Conexión
+  recuperada» con lo que queda por enviar.
+- **Ctrl+B** (o el botón del panel junto al título) reduce el menú lateral a íconos para
+  ganar espacio; el nombre de cada opción aparece al pasar el mouse. Vuelva a pulsarlo
+  para ver el menú completo.
+
 ## 2. Iniciar sesión
 
 ![Pantalla de inicio de sesión](capturas/01-inicio-sesion.png)
@@ -252,6 +269,32 @@ En **Reportes**:
   **Filtrar**.
 
 Los reportes necesitan conexión, porque se arman con los datos de todos los puestos.
+
+### 7.1 Panel web de administración y KPIs
+
+La gerencia, la contadora y el gerente de operaciones también pueden consultar los
+indicadores desde cualquier navegador, sin instalar nada, en
+**https://panel.bell7738.com** (en una instalación local, `http://localhost:5200`).
+Se entra con el mismo usuario y contraseña del sistema.
+
+| Página | Qué muestra | Roles |
+| --- | --- | --- |
+| Resumen | Ventas de hoy, ticket promedio, ventas de 7 días, stock bajo, lotes por vencer y vencidos, cierres con diferencia; gráfico de ventas por día, semana o mes y ranking por cajero | Gerencia, Contadora, Operaciones |
+| Cierres de caja | Últimos 100 cierres con diferencia, justificación y entrega; faltantes y sobrantes del mes | Gerencia, Contadora, Operaciones |
+| Alertas de inventario | Stock bajo y vencimientos, con descarga en Excel | Gerencia, Contadora, Operaciones |
+| Reportes | Los mismos reportes operativos del puesto, en pantalla, Excel o PDF | Gerencia, Contadora, Operaciones |
+| Facturas | Facturas simuladas del período, con descarga en PDF | Gerencia, Contadora, Operaciones |
+| Sucursales | Puestos de cada sucursal y su resumen del período | Gerencia, Contadora, Operaciones |
+| Asistencia | Primer ingreso del día de cada cajero | Gerente General |
+| Auditoría | Bitácora de operaciones críticas | Gerente General, Contadora |
+
+- El panel solo **consulta**: las ventas, la caja, los usuarios y los parámetros se siguen
+  manejando desde el puesto.
+- Los cajeros no entran al panel. El **Administrador** trabaja desde su puesto autorizado:
+  en la web entra solo si el equipo `WEB-ADMIN` figura en `identity.devices` con permiso
+  para el Administrador (lo habilita el equipo técnico); en ese caso ve además la página
+  **Usuarios y equipos** (solo lectura).
+- La sesión dura lo mismo que en el puesto y se cierra al cerrar la pestaña.
 
 ## 8. Mensajes comunes
 
