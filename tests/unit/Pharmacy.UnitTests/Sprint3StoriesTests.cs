@@ -229,4 +229,33 @@ public class Sprint3StoriesTests
         Assert.Equal("2 completadas     19,50", lines[^1]);
         Assert.StartsWith("%PDF", Encoding.Latin1.GetString(ReportPdf.Build(table, CompanyProfileDto.Default), 0, 4));
     }
+
+    [Fact]
+    [Trait("JiraIssue", "SCRUM-24")]
+    [Trait("JiraIssue", "SCRUM-31")]
+    [Trait("Requirement", "RF-050")]
+    [Trait("Requirement", "RF-051")]
+    [Trait("Requirement", "RF-068")]
+    public void Recibos_y_reportes_llevan_el_logo_de_la_farmacia()
+    {
+        // El logo se dibuja con trazos vectoriales; el verde de la cápsula lo identifica en el PDF.
+        const string Capsule = "0.373 0.749 0.557 rg";
+        var receipt = new SaleReceipt(Guid.NewGuid(), "PUESTO-01-000008", Now, "cajero1",
+            [new(Guid.NewGuid(), "Paracetamol 500 mg", Guid.NewGuid(), "PCM-2409", 1, 0.50m)], 0.5m, 0, 0.5m, 1m, 0.5m,
+            "", "");
+        var table = new ReportTableDto("Reporte de ventas", "Hoy", ["Recibo", "Total"], [["PUESTO-01-000008", "0,50"]], []);
+
+        var single = Encoding.Latin1.GetString(Receipts.Pdf(CompanyProfileDto.Default, receipt));
+        var period = Encoding.Latin1.GetString(Receipts.Pdf(CompanyProfileDto.Default, [receipt, receipt], "Recibos del día"));
+        var report = Encoding.Latin1.GetString(ReportPdf.Build(table, CompanyProfileDto.Default));
+
+        Assert.All([single, period, report], pdf =>
+        {
+            Assert.StartsWith("%PDF-1.4", pdf);
+            Assert.Single(pdf.Split(Capsule).Skip(1));   // un logo, arriba de la primera página
+            Assert.EndsWith("%%EOF\n", pdf);
+        });
+        Assert.Contains("(Recibos del día) Tj", period);   // el título va junto al logo
+        Assert.Contains("(Reporte de ventas) Tj", report);
+    }
 }

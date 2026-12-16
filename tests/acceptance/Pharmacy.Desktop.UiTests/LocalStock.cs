@@ -22,8 +22,10 @@ internal static class LocalStock
     /// <summary>Cantidades del catálogo de demostración (DemoCatalog).</summary>
     public static readonly IReadOnlyDictionary<string, int> CashierFlowLots = new Dictionary<string, int>
     {
-        ["PCM-2401"] = 120,   // vence antes: la venta FEFO toma todo este lote…
-        ["PCM-2409"] = 500,   // …y el resto de este
+        // La venta FEFO toma primero PCM-2401, que vence antes, y el resto de PCM-2409. El vencimiento de
+        // PCM-2401 es 25 días después de creada la base: pasado ese plazo, la venta sale entera de PCM-2409.
+        ["PCM-2401"] = 120,
+        ["PCM-2409"] = 500,
         ["LOR-2402"] = 35,
     };
 

@@ -47,9 +47,9 @@ public static class Receipts
     {
         var pdf = new SimplePdf();
         if (title is not null)
-        {
-            pdf.Text(title, 14, bold: true).Text($"{receipts.Count} recibos · {company.CompanyName}", 10).Space();
-        }
+            pdf.Logo(30, title, 14).Text($"{receipts.Count} recibos · {company.CompanyName}", 10).Space();
+        else
+            pdf.Logo(28);
         for (var i = 0; i < receipts.Count; i++)
         {
             if (i > 0) pdf.Rule().Space(4);
@@ -65,7 +65,7 @@ public static class ReportPdf
     public static byte[] Build(ReportTableDto table, CompanyProfileDto company)
     {
         var pdf = new SimplePdf(landscape: true);
-        pdf.Text(table.Title, 14, bold: true)
+        pdf.Logo(30, table.Title, 14)
             .Text($"{company.CompanyName} · Sucursal {company.BranchName} · {table.Subtitle}", 9)
             .Space(6);
         if (table.Notice.Length > 0) pdf.Text(table.Notice, 10, bold: true).Space(4);

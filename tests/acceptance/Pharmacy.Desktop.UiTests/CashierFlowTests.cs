@@ -1,7 +1,10 @@
 using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
 using Avalonia.Threading;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
+using Pharmacy.Application.Demo;
+using Pharmacy.Desktop.Data;
 using Pharmacy.Desktop.ViewModels;
 using Pharmacy.Desktop.Views;
 
@@ -75,10 +78,14 @@ public class CashierFlowTests
         Assert.Equal(100m - pos.TotalToPay, pos.ChangePreview);
         await Settle();
         Capture(window, "02-carrito");
+        var fefo = await ExpectedFefoLots(DemoCatalog.ProductId(1), 130);
         await pos.ConfirmCommand.ExecuteAsync(null);
         Assert.True(string.IsNullOrEmpty(pos.Error), pos.Error);
-        Assert.Contains("PCM-2401", pos.Receipt);
-        Assert.Contains("PCM-2409", pos.Receipt);
+        // RF-024: el recibo trae justo los lotes vigentes que tocan por FEFO (con la base recién creada,
+        // PCM-2401 y PCM-2409; si el backend local ya tiene vencido PCM-2401, solo PCM-2409).
+        Assert.NotEmpty(fefo);
+        foreach (var lot in fefo) Assert.Contains(lot, pos.Receipt);
+        foreach (var lot in new[] { "PCM-2401", "PCM-2409" }.Except(fefo)) Assert.DoesNotContain(lot, pos.Receipt);
         // Propuesta UX/UI: la venta se confirma con un mensaje flotante con el monto y acceso al recibo.
         Assert.Contains(shell.Toasts!.Items, t => t.Title.StartsWith("Venta registrada") && t.HasAction);
         await Settle();
@@ -294,6 +301,29 @@ public class CashierFlowTests
         Assert.True(File.Exists(reports.ExportedPath), reports.Error);
         await Settle();
         Capture(window, "09-reportes");
+    }
+
+    /// <summary>
+    /// Lotes que FEFO debe tomar para vender <paramref name="quantity"/> unidades, según los datos del puesto
+    /// (que adopta el vencimiento del servidor al sincronizar): los vigentes con stock, del que vence antes al
+    /// que vence después, hasta cubrir la cantidad.
+    /// </summary>
+    private static async Task<List<string>> ExpectedFefoLots(Guid productId, int quantity)
+    {
+        using var scope = App.Services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<LocalDb>();
+        var today = DateOnly.FromDateTime(DateTime.Now);
+        var lots = (await db.Lots.Where(l => l.ProductId == productId && l.Quantity > 0).ToListAsync())
+            .Where(l => !l.IsExpired(today))
+            .OrderBy(l => l.ExpirationDate)
+            .ToList();
+        var expected = new List<string>();
+        foreach (var lot in lots.TakeWhile(_ => quantity > 0))
+        {
+            expected.Add(lot.LotNumber);
+            quantity -= lot.Quantity;
+        }
+        return expected;
     }
 
     private static async Task Settle()

@@ -6,7 +6,8 @@ namespace Pharmacy.Application.Documents;
 /// <summary>
 /// Generador mínimo de PDF (texto y líneas) sin dependencias externas, para recibos (SCRUM-24 · HU-14),
 /// reportes (SCRUM-31 · HU-18) y facturas simuladas (SCRUM-27 · HU-17). Usa las fuentes estándar de PDF
-/// (Helvetica y Courier) con codificación WinAnsi, que cubre los acentos y la eñe del español.
+/// (Helvetica y Courier) con codificación WinAnsi, que cubre los acentos y la eñe del español, y dibuja el
+/// logo de la farmacia con trazos vectoriales.
 /// </summary>
 public sealed class SimplePdf
 {
@@ -40,6 +41,46 @@ public sealed class SimplePdf
         }
         return this;
     }
+
+    /// <summary>
+    /// Logo de la farmacia (el mismo de la app y del panel web, <c>logo-farmacia.svg</c>) dibujado con trazos
+    /// vectoriales, sin imágenes, en el margen izquierdo. Si se da un título, va en negrita a su derecha.
+    /// Deja el cursor debajo del logo.
+    /// </summary>
+    public SimplePdf Logo(double size = 32, string? caption = null, double captionSize = 14)
+    {
+        EnsureSpace(size + 10);
+        var top = _y + 10;
+        var bottom = top - size;
+        var scale = size / 64;
+        // El SVG mide 64 × 64 con el eje y hacia abajo: se escala y se invierte el eje y.
+        _page.Append(CultureInfo.InvariantCulture,
+            $"q {scale:0.####} 0 0 {-scale:0.####} {Margin:0.##} {top:0.##} cm\n{LogoPaths}Q\n");
+        if (caption is not null)
+            _page.Append(CultureInfo.InvariantCulture,
+                $"BT /F2 {captionSize:0.##} Tf {Margin + size + 10:0.##} {bottom + size / 2 - captionSize * 0.35:0.##} Td ({Escape(caption)}) Tj ET\n");
+        _y = bottom - 14;
+        return this;
+    }
+
+    /// <summary>Trazos del logo en coordenadas del SVG; los arcos son curvas de Bézier (k = 0,5523 · radio).</summary>
+    private const string LogoPaths =
+        // Fondo verde oscuro con esquinas redondeadas (rx = 16)
+        "0.09 0.227 0.188 rg\n" +
+        "16 0 m 48 0 l 56.837 0 64 7.163 64 16 c 64 48 l 64 56.837 56.837 64 48 64 c 16 64 l " +
+        "7.163 64 0 56.837 0 48 c 0 16 l 0 7.163 7.163 0 16 0 c f\n" +
+        // Cápsula girada −45° alrededor de (30, 30): mitad verde y mitad blanca
+        "q 0.7071 -0.7071 0.7071 0.7071 -12.4264 30 cm\n" +
+        "0.373 0.749 0.557 rg\n" +
+        "18 18 m 30 18 l 30 42 l 18 42 l 11.373 42 6 36.627 6 30 c 6 23.373 11.373 18 18 18 c f\n" +
+        "1 1 1 rg\n" +
+        "30 18 m 42 18 l 48.627 18 54 23.373 54 30 c 54 36.627 48.627 42 42 42 c 30 42 l h f\n" +
+        "Q\n" +
+        // Círculo ámbar con borde oscuro y el visto
+        "0.949 0.706 0.353 rg 0.09 0.227 0.188 RG 3 w\n" +
+        "47 37 m 52.523 37 57 41.477 57 47 c 57 52.523 52.523 57 47 57 c 41.477 57 37 52.523 37 47 c " +
+        "37 41.477 41.477 37 47 37 c b\n" +
+        "1 J 1 j 42.5 47 m 45.5 50 l 51 44 l S\n";
 
     public SimplePdf Space(double points = 8)
     {

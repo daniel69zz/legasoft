@@ -16,16 +16,17 @@ public class Product
 
         Id = id;
         Code = code.Trim();
+        // SCRUM-15 (RF-009, RF-109): los textos se guardan sin espacios sobrantes, igual que en UpdateDetails.
         Name = name.Trim();
-        ActiveIngredient = activeIngredient;
-        Concentration = concentration;
-        Presentation = presentation;
-        Laboratory = laboratory;
-        Category = category;
+        ActiveIngredient = activeIngredient.Trim();
+        Concentration = concentration.Trim();
+        Presentation = presentation.Trim();
+        Laboratory = laboratory.Trim();
+        Category = category.Trim();
         RequiresPrescription = requiresPrescription;
         SalePrice = MoneyMath.Round(salePrice);
         MinimumStock = minimumStock;
-        Location = location;
+        Location = location.Trim();
         IsActive = true;
         UpdatedAt = DateTimeOffset.UtcNow;
     }
