@@ -4,6 +4,7 @@
         x:Class="Pharmacy.Desktop.Views.MainWindow"
         x:DataType="vm:MainWindowViewModel"
         Title="Farmacia · Sistema de Gestión (Legasoft)"
+        Icon="/Assets/logo-farmacia.ico"
         Width="1320" Height="820" MinWidth="1080" MinHeight="700"
         WindowStartupLocation="CenterScreen"
         Background="{StaticResource Canvas}">

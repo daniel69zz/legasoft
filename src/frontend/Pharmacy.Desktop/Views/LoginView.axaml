@@ -8,9 +8,8 @@
     <Border Background="{StaticResource Pine}">
       <Grid RowDefinitions="*,Auto">
         <StackPanel VerticalAlignment="Center" Margin="72,48" Spacing="22" MaxWidth="560" HorizontalAlignment="Left">
-          <Border Classes="sign" Width="84" Height="84" CornerRadius="20" HorizontalAlignment="Left">
-            <PathIcon Data="{StaticResource CrossIcon}" Width="42" Height="42" Foreground="White" />
-          </Border>
+          <Image Source="{StaticResource LogoFarmaciaOscuro}" Width="84" Height="84" HorizontalAlignment="Left"
+                 AutomationProperties.Name="Logo de la farmacia" />
           <TextBlock Text="Sistema de Gestión para Farmacéutica" FontSize="34" FontWeight="Bold" LetterSpacing="-0.6"
                      LineHeight="40" Foreground="White" TextWrapping="Wrap" />
           <TextBlock Text="Ventas, caja e inventario que siguen funcionando sin Internet. Cada operación se guarda en el puesto y se sincroniza sola cuando vuelve la conexión."

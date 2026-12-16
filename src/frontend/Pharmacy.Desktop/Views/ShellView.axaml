@@ -14,9 +14,8 @@
         <!-- El letrero de la farmacia -->
         <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="16,24,16,28" Spacing="12"
                     HorizontalAlignment="{Binding IsCompact, Converter={x:Static conv:CompactAlign.Instance}}">
-          <Border Classes="sign" Width="40" Height="40" CornerRadius="10">
-            <PathIcon Data="{StaticResource CrossIcon}" Width="20" Height="20" Foreground="White" />
-          </Border>
+          <Image Source="{StaticResource LogoFarmaciaOscuro}" Width="40" Height="40"
+                 AutomationProperties.Name="Logo de la farmacia" />
           <StackPanel VerticalAlignment="Center" Spacing="1" IsVisible="{Binding IsExpanded}">
             <TextBlock Text="Farmacia" Foreground="White" FontWeight="Bold" FontSize="17" />
             <TextBlock Text="Sopocachi · La Paz" Foreground="{StaticResource PineMuted}" FontSize="12" />
