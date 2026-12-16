@@ -63,8 +63,8 @@ label { display: grid; gap: 4px; font-size: 12px; font-weight: 600; color: var(-
 .brand { display: flex; align-items: center; gap: 12px; }
 .brand strong { display: block; font-size: 17px; color: #fff; }
 .brand span { display: block; font-size: 12px; color: var(--pine-muted); }
-.brand .sign { width: 40px; height: 40px; border-radius: 10px; background: var(--brand); display: grid; place-items: center; box-shadow: 0 0 18px rgba(63, 212, 154, .35); flex: none; }
-.brand .sign svg { width: 20px; height: 20px; fill: #fff; }
+/* Logo de la farmacia (docs/marca/logo-farmacia): el principal sobre la tarjeta clara, el oscuro sobre la barra lateral */
+.brand .logo { width: 40px; height: 40px; display: block; flex: none; }
 
 /* Estructura */
 .app { display: grid; grid-template-columns: 252px 1fr; min-height: 100%; }
