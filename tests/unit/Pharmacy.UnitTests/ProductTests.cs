@@ -60,11 +60,12 @@ public class ProductTests
     public void Registra_y_modifica_la_ubicacion_fisica_del_producto()
     {
         var p = new Pharmacy.Domain.Catalog.Product(Guid.NewGuid(), "P-0002", "Ibuprofeno", "Ibuprofeno", "400 mg",
-            "Tableta", "Lab", "Analgésicos", false, 1m, 0, "Estante A1");
-        Assert.Equal("Estante A1", p.Location);
+            " Tableta ", "Lab", "Analgésicos ", false, 1m, 0, "  Estante A1 ");
+        Assert.Equal("Estante A1", p.Location);   // al registrar y al modificar se quitan los espacios sobrantes
+        Assert.Equal(("Tableta", "Analgésicos"), (p.Presentation, p.Category));
 
         p.UpdateDetails(p.Name, p.ActiveIngredient, p.Concentration, p.Presentation, p.Laboratory, p.Category,
-            p.RequiresPrescription, p.SalePrice, p.MinimumStock, "Vitrina 1", Now);
+            p.RequiresPrescription, p.SalePrice, p.MinimumStock, " Vitrina 1 ", Now);
         Assert.Equal("Vitrina 1", p.Location);
     }
 
