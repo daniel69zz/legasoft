@@ -39,6 +39,8 @@ dotnet publish "$PROYECTO" -c Release -r "osx-$ARCH" --self-contained true \
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
 cp -R "$SALIDA/publicado/." "$APP/Contents/MacOS/"
 chmod +x "$APP/Contents/MacOS/Pharmacy.Desktop"
+# Ícono de la app en el Finder y el Dock: logo de la farmacia (docs/marca/logo-farmacia).
+cp "$(dirname "$0")/logo-farmacia.icns" "$APP/Contents/Resources/"
 
 source "$(dirname "$0")/configuracion.sh"
 escribir_configuracion "$APP/Contents/MacOS/appsettings.json" "$PUESTO" "$GATEWAY"
@@ -52,6 +54,7 @@ cat > "$APP/Contents/Info.plist" <<PLIST
   <key>CFBundleDisplayName</key><string>$APP_NOMBRE</string>
   <key>CFBundleIdentifier</key><string>$BUNDLE_ID</string>
   <key>CFBundleExecutable</key><string>Pharmacy.Desktop</string>
+  <key>CFBundleIconFile</key><string>logo-farmacia</string>
   <key>CFBundlePackageType</key><string>APPL</string>
   <key>CFBundleShortVersionString</key><string>$VERSION</string>
   <key>CFBundleVersion</key><string>$VERSION</string>

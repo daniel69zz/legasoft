@@ -5,6 +5,8 @@
     <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
     <BuiltInComInteropSupport>true</BuiltInComInteropSupport>
     <AssemblyName>Pharmacy.Desktop</AssemblyName>
+    <!-- Ícono del ejecutable de Windows y de la ventana: logo de la farmacia (docs/marca/logo-farmacia) -->
+    <ApplicationIcon>Assets\logo-farmacia.ico</ApplicationIcon>
   </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="Avalonia" />
@@ -22,5 +24,6 @@
   </ItemGroup>
   <ItemGroup>
     <None Update="appsettings.json" CopyToOutputDirectory="PreserveNewest" />
+    <AvaloniaResource Include="Assets\logo-farmacia.ico" />
   </ItemGroup>
 </Project>
