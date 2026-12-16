@@ -47,6 +47,9 @@ public class CashierFlowTests
         var shell = Assert.IsType<ShellViewModel>(main.Current);
         Assert.DoesNotContain(shell.Items, i => i.Title == "Usuarios");
         Assert.DoesNotContain(shell.Items, i => i.Title == "Catálogo");
+        // Con el backend local en línea, repone los lotes que la venta consume en cada corrida y los descarga.
+        if ((await LocalStock.EnsureAsync(LocalStock.CashierFlowLots)).Count > 0)
+            await App.Services.GetRequiredService<Services.SyncWorker>().SyncOnceAsync();
 
         // Caja
         shell.Selected = shell.Items.Single(i => i.Title == "Caja");
