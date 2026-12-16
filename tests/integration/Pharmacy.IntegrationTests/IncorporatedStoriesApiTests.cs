@@ -90,6 +90,7 @@ public class IncorporatedStoriesApiTests : IDisposable
     [Trait("JiraIssue", "SCRUM-126")]
     [Trait("Requirement", "RF-061")]
     [Trait("Requirement", "RF-062")]
+    [Trait("Requirement", "RF-060")]
     public async Task La_entrega_de_caja_se_consolida_con_su_confirmacion_y_auditoria()
     {
         var session = Guid.NewGuid();
@@ -108,6 +109,11 @@ public class IncorporatedStoriesApiTests : IDisposable
         Assert.Contains(audit!, a => a.Action == "Entrega de caja" && a.UserName == "cajero1");
         Assert.Contains(audit!, a => a.Action == "Confirmación de entrega de caja" && a.UserName == "cajero2"
                                      && a.DeviceId == "PUESTO-01");
+
+        // RF-060: el cierre entregado sigue en el listado consolidado de cierres.
+        var closures = await _admin.GetFromJsonAsync<List<System.Text.Json.JsonElement>>("/api/cash/closures");
+        var closure = Assert.Single(closures!, c => c.GetProperty("id").GetGuid() == session);
+        Assert.Equal("Entregada", closure.GetProperty("status").GetString());
     }
 
     [Fact]

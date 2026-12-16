@@ -116,7 +116,9 @@ public static class BusinessEndpoints
             .WithSummary("Dashboard gerencial: ventas de hoy y de 7 días, alertas y cierres con diferencia (RF-073)");
 
         api.MapGet("/cash/closures", async (BusinessDb db) =>
-            await db.CashSessions.Where(s => s.Status == "Cerrada").OrderByDescending(s => s.ClosedAt).Take(100)
+            // SCRUM-126 · HU-16.2: un turno cerrado sigue siendo un cierre aunque después se entregue al cajero
+            // entrante (estado «EntregaPendiente» o «Entregada»); igual que en la exportación a Excel.
+            await db.CashSessions.Where(s => s.ClosedAt != null).OrderByDescending(s => s.ClosedAt).Take(100)
                 .ToListAsync()).RequirePermission(Permission.Reportes).WithTags("Reportes")
             .WithSummary("Últimos 100 cierres de caja consolidados (RF-060)");
 

@@ -1,5 +1,5 @@
 # Ajustes del VPS sobre docker-compose.yml. Nada queda expuesto a Internet:
-# el Gateway y Mailpit solo escuchan en 127.0.0.1 y PostgreSQL no publica puertos.
+# el Gateway, el panel web y Mailpit solo escuchan en 127.0.0.1 y PostgreSQL no publica puertos.
 # SCRUM-100 · HU-T02.2: el nginx del servidor publica el Gateway con HTTPS (TLS 1.2+):
 # deploy/vps/nginx-farmacia.conf.
 #   docker compose -p farmacia -f docker-compose.yml -f deploy/vps/docker-compose.vps.yml up -d
@@ -33,6 +33,11 @@ services:
   gateway:
     <<: *logs-en-volumen
     ports: !override ["127.0.0.1:${GATEWAY_PORT:-5100}:8080"]
+
+  # Panel web: el nginx del servidor lo publica en panel.bell7738.com (deploy/vps/nginx-sitio.conf.template).
+  panel:
+    ports: !override ["127.0.0.1:${PANEL_PORT:-5200}:8080"]
+    logging: *logging
 
   mailpit:
     restart: unless-stopped

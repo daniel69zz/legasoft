@@ -145,28 +145,31 @@ public sealed partial class CashViewModel : ViewModelBase, IActivatable
             h => h.ConfirmHandoverAsync(ReceivedAmount ?? 0, Agrees), changesData: true);
         ReceivedAmount = null;
         await LoadAsync();
-        Info = confirmed
-            ? "Entrega confirmada: su turno se abrió con el monto recibido."
-            : "Entrega observada: el monto o la conformidad no coinciden. Sigue pendiente y quedó registrada.";
+        if (confirmed) Notify("Entrega confirmada", "Su turno se abrió con el monto recibido.");
+        else Notify("Entrega observada", "El monto o la conformidad no coinciden. Sigue pendiente y quedó registrada.",
+            ToastTone.Aviso);
     });
 
     [RelayCommand]
     private Task OpenAsync() => RunAsync(async () =>
     {
-        await _operations.RunAsync<CashHandlers, CashSession>(h => h.OpenAsync(OpeningAmount ?? 0), changesData: true);
+        var opened = await _operations.RunAsync<CashHandlers, CashSession>(h => h.OpenAsync(OpeningAmount ?? 0),
+            changesData: true);
         ClosingReport = "";
         await LoadAsync();
-    }, "Caja abierta.");
+        Notify("Caja abierta", $"Monto inicial Bs {opened.OpeningAmount:N2}.");
+    });
 
     [RelayCommand]
     private Task RegisterExpenseAsync() => RunAsync(async () =>
     {
-        await _operations.RunAsync<CashHandlers, CashMovement>(
+        var expense = await _operations.RunAsync<CashHandlers, CashMovement>(
             h => h.RegisterExpenseAsync(ExpenseAmount ?? 0, ExpenseReason, ExpenseCategory), changesData: true);
         ExpenseAmount = null;
         ExpenseReason = "";
         await LoadAsync();
-    }, "Egreso registrado.");
+        Notify($"Egreso de Bs {expense.Amount:N2} registrado", expense.Reason);
+    });
 
     [RelayCommand]
     private Task CloseAsync() => RunAsync(async () =>
@@ -178,7 +181,13 @@ public sealed partial class CashViewModel : ViewModelBase, IActivatable
         foreach (var d in Denominations) d.Count = null;
         Justification = "";
         await LoadAsync();
-    }, "Caja cerrada. El reporte de cierre se sincronizará con el servidor.");
+        // Diferencia = contado − esperado: con diferencia el aviso queda hasta que el cajero lo cierra.
+        if (report.Difference == 0)
+            Notify("Caja cerrada · cuadra", $"Contado Bs {report.CountedAmount:N2}. El reporte se sincronizará con el servidor.");
+        else
+            Notify($"Caja cerrada con diferencia de Bs {report.Difference:N2}",
+                "La justificación quedó registrada y el reporte se sincronizará con el servidor.", ToastTone.Aviso);
+    });
 
     /// <summary>
     /// SCRUM-25 · HU-15 (RF-056): arqueo durante el turno con el conteo por denominación, sin cerrar la caja.
@@ -192,9 +201,9 @@ public sealed partial class CashViewModel : ViewModelBase, IActivatable
         foreach (var d in Denominations) d.Count = null;
         ArqueoNote = "";
         await LoadAsync();
-        Info = arqueo.Difference == 0
-            ? $"Arqueo registrado: la caja cuadra (Bs {arqueo.CountedAmount:N2})."
-            : $"Arqueo registrado con una diferencia de Bs {arqueo.Difference:N2} (contado Bs {arqueo.CountedAmount:N2}, esperado Bs {arqueo.ExpectedAmount:N2}).";
+        if (arqueo.Difference == 0) Notify("Arqueo registrado · la caja cuadra", $"Contado Bs {arqueo.CountedAmount:N2}.");
+        else Notify($"Arqueo con diferencia de Bs {arqueo.Difference:N2}",
+            $"Contado Bs {arqueo.CountedAmount:N2}, esperado Bs {arqueo.ExpectedAmount:N2}.", ToastTone.Aviso);
     });
 
     private void CountChanged()

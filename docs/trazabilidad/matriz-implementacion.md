@@ -62,6 +62,8 @@ dotnet test Pharmacy.sln --filter "Requirement=RF-107"
 | RNF-007 | HU-T05 | SCRUM-40 | Pipeline de CI (`tools/Complexity`, umbral 10 por método) | CP-RNF-007 | Paso «Complejidad ciclomática» de `dotnet.yml` |
 | RNF-007 | HU-T05 | SCRUM-131 · ADR-004 | Regla de dependencias de Clean Architecture en `Pharmacy.Domain` y `Pharmacy.Application` | CP-RNF-007 | `ArchitectureTests` |
 | RNF-008 | HU-T06 | SCRUM-41 | Business Service (`BackupScheduler`, `BackupHealth` en `/internal/alerts`), `deploy/vps/respaldo-completo.sh` | CP-RNF-008 | `Sprint3ApiTests`; simulacro en `docs/calidad/respaldo-y-restauracion.md` |
+| RF-044, RF-058, RF-080 | HU-12, HU-16, HU-22 | Propuesta UX/UI ronda 2 (Figma) | Desktop (`ToastService`, `ViewModelBase.Notify`, `ShellView`: mensajes flotantes, aviso de sin conexión y menú compacto Ctrl+B) | CP-RF-044, CP-RF-058 | `ToastTests`, `CashierFlowTests` |
+| RF-073, RF-060, RF-068 a RF-075, RF-008, RF-100 | HU-18, HU-19, HU-20 | Propuesta UX/UI ronda 2 (Figma) | Panel web (`src/frontend/panel-web`: contenedor nginx propio, separado del Gateway y del Desktop, que consume la API existente con el JWT del usuario, equipo `WEB-ADMIN`); Business Service (`/api/cash/closures` incluye los turnos cerrados y luego entregados) | CP-RF-073, CP-RF-060 | `IncorporatedStoriesApiTests`; verificación del contenedor `panel` en Docker (login 200/403 por rol, CSP, solo `/auth/login` y `/api/` hacia el Gateway) |
 
 ## Historia Jira → modelo de datos
 

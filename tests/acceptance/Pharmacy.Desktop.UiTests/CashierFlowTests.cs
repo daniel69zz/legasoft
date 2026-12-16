@@ -47,6 +47,9 @@ public class CashierFlowTests
         var shell = Assert.IsType<ShellViewModel>(main.Current);
         Assert.DoesNotContain(shell.Items, i => i.Title == "Usuarios");
         Assert.DoesNotContain(shell.Items, i => i.Title == "Catálogo");
+        // Con el backend local en línea, repone los lotes que la venta consume en cada corrida y los descarga.
+        if ((await LocalStock.EnsureAsync(LocalStock.CashierFlowLots)).Count > 0)
+            await App.Services.GetRequiredService<Services.SyncWorker>().SyncOnceAsync();
 
         // Caja
         shell.Selected = shell.Items.Single(i => i.Title == "Caja");
@@ -76,6 +79,8 @@ public class CashierFlowTests
         Assert.True(string.IsNullOrEmpty(pos.Error), pos.Error);
         Assert.Contains("PCM-2401", pos.Receipt);
         Assert.Contains("PCM-2409", pos.Receipt);
+        // Propuesta UX/UI: la venta se confirma con un mensaje flotante con el monto y acceso al recibo.
+        Assert.Contains(shell.Toasts!.Items, t => t.Title.StartsWith("Venta registrada") && t.HasAction);
         await Settle();
         Capture(window, "03-venta-recibo");
 
@@ -95,6 +100,8 @@ public class CashierFlowTests
         cash.Justification = "Faltante de Bs 1,50 por cambio en monedas";
         await cash.CloseCommand.ExecuteAsync(null);
         Assert.False(cash.IsOpen, cash.Error);
+        // Con diferencia el aviso no se cierra solo: el cajero debe leerlo.
+        Assert.Contains(shell.Toasts!.Items, t => t.Title.Contains("diferencia") && !t.AutoClose);
         await Settle();
         Capture(window, "05-caja-cierre");
 

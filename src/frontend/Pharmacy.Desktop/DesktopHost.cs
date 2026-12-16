@@ -30,6 +30,7 @@ public static class DesktopHost
         s.AddSingleton<ICurrentUser>(sp => sp.GetRequiredService<Session>());
         s.AddSingleton<IClock, SystemClock>();
         s.AddSingleton<SyncStatus>();
+        s.AddSingleton<ToastService>();   // Mensajes flotantes del área de trabajo (propuesta UX/UI ronda 2)
         s.AddDbContext<LocalDb>(o => o.UseSqlite($"Data Source={options.ResolveDatabasePath()}"));
 
         // Repositorios locales y casos de uso compartidos (Pharmacy.Application)

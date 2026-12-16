@@ -1,4 +1,5 @@
-# Backend completo en local: PostgreSQL + Gateway + Identity + Sync + Business + Notification + Mailpit.
+# Backend completo en local: PostgreSQL + Gateway + Identity + Sync + Business + Notification + Mailpit,
+# más el panel web de administración y KPIs en su propio contenedor (http://localhost:5200).
 # El Desktop se ejecuta aparte y apunta al Gateway en http://localhost:5100.
 # Las variables se leen de .env (copiar .env.example); sin .env se usan los valores de desarrollo.
 x-service: &service
@@ -72,6 +73,16 @@ services:
       ReverseProxy__Clusters__identity__Destinations__d1__Address: http://identity:8080
       ReverseProxy__Clusters__sync__Destinations__d1__Address: http://sync:8080
       ReverseProxy__Clusters__business__Destinations__d1__Address: http://business:8080
+
+  # Panel web de administración y KPIs: contenedor propio (nginx), separado del Gateway y del Desktop.
+  # Sirve la página y reenvía /auth/login y /api/ al Gateway por la red interna.
+  panel:
+    restart: unless-stopped
+    build: { context: src/frontend/panel-web }
+    depends_on: [gateway]
+    ports: ["${PANEL_PORT:-5200}:8080"]
+    environment:
+      GATEWAY_UPSTREAM: gateway:8080
 
   mailpit:
     image: axllent/mailpit:v1.21

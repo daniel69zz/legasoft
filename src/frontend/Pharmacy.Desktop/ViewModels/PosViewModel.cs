@@ -149,6 +149,8 @@ public sealed partial class PosViewModel(Operations operations, ApiClient api, S
             changesData: true);
 
         Receipt = Receipts.Text(await CompanyAsync(), receipt);
+        var recent = new RecentSale(receipt.SaleId, receipt.ReceiptNumber, receipt.CreatedAt, receipt.Total,
+            receipt.Status);
         Cart.Clear();
         CashReceived = null;
         Discount = null;
@@ -156,7 +158,12 @@ public sealed partial class PosViewModel(Operations operations, ApiClient api, S
         PrescriptionDate = DateTime.Today;
         CartChanged();
         await ActivateAsync();
-    }, "Venta registrada en el puesto. Se sincronizará con el servidor automáticamente.");
+        // Propuesta UX/UI ronda 2: el carrito queda listo para la siguiente venta y un mensaje flotante confirma
+        // monto, recibo y cambio, con acceso directo al recibo en PDF.
+        Notify($"Venta registrada · Bs {receipt.Total:N2}",
+            $"Recibo {receipt.ReceiptNumber} · cambio Bs {receipt.Change:N2}", ToastTone.Exito,
+            "Recibo", () => DownloadReceiptAsync(recent));
+    });
 
     [RelayCommand]
     private Task VoidAsync(RecentSale sale) => RunAsync(async () =>
@@ -165,7 +172,8 @@ public sealed partial class PosViewModel(Operations operations, ApiClient api, S
             changesData: true);
         VoidReason = "";
         await ActivateAsync();
-    }, $"Venta {sale.ReceiptNumber} anulada; el stock volvió a sus lotes.");
+        Notify($"Venta {sale.ReceiptNumber} anulada", "El stock volvió a sus lotes.");
+    });
 
     /// <summary>SCRUM-28 · HU-24 (RF-086): completa el nombre del cliente a partir de su NIT o CI (requiere conexión).</summary>
     [RelayCommand]
@@ -177,11 +185,12 @@ public sealed partial class PosViewModel(Operations operations, ApiClient api, S
             .FirstOrDefault(c => c.TaxId == CustomerTaxId.Trim());
         if (found is null)
         {
-            Info = "No hay un cliente registrado con ese NIT/CI. Puede registrarlo en «Clientes».";
+            Notify("Cliente no registrado", "No hay un cliente con ese NIT/CI. Puede registrarlo en «Clientes».",
+                ToastTone.Info);
             return;
         }
         CustomerName = found.Name;
-        Info = $"Cliente: {found.Name}.";
+        Notify($"Cliente: {found.Name}", tone: ToastTone.Info);
     });
 
     /// <summary>SCRUM-24 · HU-14 (RF-050): descarga el recibo de una venta en PDF; funciona sin conexión.</summary>
@@ -191,7 +200,7 @@ public sealed partial class PosViewModel(Operations operations, ApiClient api, S
         var sale = await operations.QueryAsync(db => db.Sales.SingleAsync(s => s.Id == recent.Id));
         var pdf = Receipts.Pdf(await CompanyAsync(), SalePayloads.Receipt(sale));
         LastFile = await Downloads.SaveAsync(pdf, $"recibo-{sale.ReceiptNumber}.pdf");
-        Info = $"Recibo guardado en {LastFile}.";
+        Notify($"Recibo {sale.ReceiptNumber} guardado", LastFile, ToastTone.Exito, "Abrir", OpenFile(LastFile));
     });
 
     /// <summary>SCRUM-24 · HU-14 (RF-051): recibos del período en un solo PDF (requiere conexión).</summary>
@@ -202,7 +211,7 @@ public sealed partial class PosViewModel(Operations operations, ApiClient api, S
         var to = DateOnly.FromDateTime(ReceiptsTo ?? DateTime.Today);
         var file = await api.DownloadReceiptsAsync(from, to, session.DeviceId);
         LastFile = await Downloads.SaveAsync(file.Content, file.FileName);
-        Info = $"Recibos del período guardados en {LastFile}.";
+        Notify("Recibos del período guardados", LastFile, ToastTone.Exito, "Abrir", OpenFile(LastFile));
     });
 
     /// <summary>
@@ -218,7 +227,8 @@ public sealed partial class PosViewModel(Operations operations, ApiClient api, S
         var invoice = await api.IssueInvoiceAsync(sale.Id, new InvoiceRequest(name, taxId));
         var file = await api.DownloadInvoiceAsync(invoice.Number);
         LastFile = await Downloads.SaveAsync(file.Content, file.FileName);
-        Info = $"Factura simulada N.º {invoice.Number:D6} para {invoice.CustomerName} guardada en {LastFile}.";
+        Notify($"Factura N.º {invoice.Number:D6} emitida", $"Para {invoice.CustomerName} · {LastFile}", ToastTone.Exito,
+            "Abrir", OpenFile(LastFile));
     });
 
     /// <summary>Billetes bolivianos para el cobro rápido; «Exacto» cobra justo el total.</summary>
@@ -248,6 +258,13 @@ public sealed partial class PosViewModel(Operations operations, ApiClient api, S
     public bool HasLastFile => LastFile.Length > 0;
 
     partial void OnLastFileChanged(string value) => OnPropertyChanged(nameof(HasLastFile));
+
+    /// <summary>Acción «Abrir» del mensaje flotante: fija la ruta al crear el mensaje, no al pulsarlo.</summary>
+    private static Func<Task> OpenFile(string path) => () =>
+    {
+        FileOpener.Open(path);
+        return Task.CompletedTask;
+    };
 
     private Task<CompanyProfileDto> CompanyAsync() =>
         operations.QueryAsync(db => new LocalStore(db).GetCompanyAsync());
