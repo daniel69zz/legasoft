@@ -3,7 +3,8 @@
 'use strict';
 
 (() => {
-  // El sitio entra como un «equipo» propio. Cajeros nunca; el Administrador solo si WEB-ADMIN está autorizado (RF-006).
+  // El sitio entra como un «equipo» propio, que no figura entre los equipos autorizados: así los cajeros (RF-006) y
+  // el Administrador (SCRUM-127 · HU-03.2, RF-007) no entran desde la web; trabajan en su puesto.
   const DEVICE_ID = 'WEB-ADMIN';
   const STORAGE_KEY = 'farmacia-admin-sesion';
   const TOAST_MS = 5000;
@@ -18,10 +19,10 @@
     Almacen: 'Almacén',
   };
   // Mismos permisos que RolePermissions del dominio: Reportes, auditoría y asistencia.
-  const REPORTS = ['Administrador', 'GerenteGeneral', 'Contadora', 'GerenteOperaciones'];
-  const AUDIT = ['Administrador', 'GerenteGeneral', 'Contadora'];
-  const ATTENDANCE = ['Administrador', 'GerenteGeneral'];
-  const ADMIN = ['Administrador'];
+  // El Administrador no figura: solo entra desde su puesto autorizado.
+  const REPORTS = ['GerenteGeneral', 'Contadora', 'GerenteOperaciones'];
+  const AUDIT = ['GerenteGeneral', 'Contadora'];
+  const ATTENDANCE = ['GerenteGeneral'];
 
   const REPORT_KINDS = [
     ['ventas', 'Ventas del período'],
@@ -41,7 +42,6 @@
     sucursales: 'M3 21h18M5 21V8l7-4 7 4v13M9 21v-6h6v6',
     asistencia: 'M12 3a9 9 0 1 1 0 18 9 9 0 1 1 0-18M12 7v5l3 2',
     auditoria: 'M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6zM9 12l2 2 4-4',
-    usuarios: 'M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8M2 21v-1a7 7 0 0 1 14 0v1M16 3.5a4 4 0 0 1 0 7.5M22 21v-1a7 7 0 0 0-4-6.3',
   };
 
   const PAGES = [
@@ -53,7 +53,6 @@
     { id: 'sucursales', title: 'Sucursales', subtitle: 'Puestos y resumen por sucursal', roles: REPORTS, render: renderBranches },
     { id: 'asistencia', title: 'Asistencia', subtitle: 'Ingreso de los cajeros', roles: ATTENDANCE, render: renderAttendance },
     { id: 'auditoria', title: 'Auditoría', subtitle: 'Operaciones críticas', roles: AUDIT, render: renderAudit },
-    { id: 'usuarios', title: 'Usuarios y equipos', subtitle: 'Solo lectura', roles: ADMIN, render: renderUsers },
   ];
 
   const $ = (sel, root = document) => root.querySelector(sel);
@@ -205,7 +204,7 @@
       });
       if (!res.ok) {
         error.textContent = res.status === 403
-          ? 'Este perfil no puede entrar desde la web (equipo no autorizado).'
+          ? 'Este perfil trabaja desde su puesto autorizado, en la app de escritorio; no entra al panel web.'
           : await problem(res);
         return;
       }
@@ -739,31 +738,6 @@
     };
     form.addEventListener('submit', (e) => { e.preventDefault(); show(); });
     await show();
-  }
-
-  async function renderUsers(page) {
-    const [users, devices] = await Promise.all([get('/api/users'), get('/api/devices')]);
-    page.innerHTML = `
-      <div class="grid-2">
-        <section class="card">
-          <header><div><h2>Usuarios</h2><p class="muted">Se crean y desactivan desde el puesto del Administrador</p></div></header>
-          ${table([
-            { title: 'Usuario', value: (r) => r.userName },
-            { title: 'Nombre', value: (r) => r.fullName },
-            { title: 'Rol', value: (r) => ROLE_LABELS[r.role] || r.role },
-            { title: 'Estado', html: (r) => (r.isActive ? '<span class="badge">Activo</span>' : '<span class="badge danger">Inactivo</span>') },
-          ], users)}
-        </section>
-        <section class="card">
-          <header><div><h2>Equipos autorizados</h2><p class="muted">Cajeros y Administrador solo entran desde estos equipos</p></div></header>
-          ${table([
-            { title: 'Equipo', value: (r) => r.deviceId },
-            { title: 'Descripción', value: (r) => r.description || '—' },
-            { title: 'Administrador', value: (r) => (r.allowsAdministrator ? 'Sí' : 'No') },
-            { title: 'Estado', html: (r) => (r.isActive ? '<span class="badge">Activo</span>' : '<span class="badge danger">Inactivo</span>') },
-          ], devices)}
-        </section>
-      </div>`;
   }
 
   // ---------- Arranque ----------

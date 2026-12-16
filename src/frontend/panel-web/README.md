@@ -15,8 +15,9 @@ separado del API Gateway y de la app de escritorio (`Pharmacy.Desktop`).
 - **Seguridad:** política de contenido que solo admite recursos propios, sin incrustar la página
   (`frame-ancestors 'none'`). El panel solo consulta; no guarda datos ni contraseñas, y la sesión
   vive en `sessionStorage` hasta cerrar la pestaña.
-- **Acceso:** se entra con los usuarios del sistema como el equipo `WEB-ADMIN`. Los cajeros quedan
-  fuera y el Administrador solo entra si ese equipo está habilitado para él.
+- **Acceso:** se entra con los usuarios del sistema como el equipo `WEB-ADMIN`, que no figura entre
+  los equipos autorizados. Por eso los cajeros (RF-006) y el Administrador (RF-007) no entran: trabajan
+  en su puesto. El panel es para la Gerencia General, la Contadora y el Gerente de Operaciones.
 
 ## Uso
 
