@@ -118,7 +118,7 @@ public sealed partial class PurchasesViewModel(ApiClient api, Operations operati
                 new RegisterSupplierPriceRequest(product.Id, NewPrice ?? 0));
             NewPrice = null;
             await RefreshPricesAsync();
-            Info = $"Precio vigente de {saved.SupplierName} para {saved.ProductName}: Bs {saved.Price:N2}.";
+            Notify($"Precio registrado · Bs {saved.Price:N2}", $"{saved.ProductName} con {saved.SupplierName}.");
         });
     }
 
@@ -211,7 +211,7 @@ public sealed partial class PurchasesViewModel(ApiClient api, Operations operati
         OnPropertyChanged(nameof(DraftTotal));
         await LoadPurchasesAsync();
         Selected = Purchases.FirstOrDefault(p => p.Id == created.Id);
-        Info = $"Compra {created.Number} registrada por Bs {created.Total:N2}. Pendiente de recepción.";
+        Notify($"Compra {created.Number} registrada · Bs {created.Total:N2}", "Queda pendiente de recepción.");
     });
 
     [RelayCommand]
@@ -226,9 +226,10 @@ public sealed partial class PurchasesViewModel(ApiClient api, Operations operati
             await LoadPurchasesAsync();
             Selected = Purchases.FirstOrDefault(p => p.Id == received.Id);
             sync.Wake(); // descarga los lotes nuevos al puesto
-            Info = received.Lines.Any(l => l.Difference != 0)
-                ? $"Compra {received.Number} recibida con diferencias. Solo ingresó al stock lo recibido en buen estado."
-                : $"Compra {received.Number} recibida completa. El stock ya se actualizó.";
+            if (received.Lines.Any(l => l.Difference != 0))
+                Notify($"Compra {received.Number} recibida con diferencias",
+                    "Solo ingresó al stock lo recibido en buen estado.", ToastTone.Aviso);
+            else Notify($"Compra {received.Number} recibida completa", "El stock ya se actualizó.");
         });
     }
 

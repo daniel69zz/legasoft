@@ -1,19 +1,23 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:Pharmacy.Desktop.ViewModels"
+             xmlns:svc="using:Pharmacy.Desktop.Services"
              xmlns:conv="using:Pharmacy.Desktop.Converters"
              x:Class="Pharmacy.Desktop.Views.ShellView"
              x:DataType="vm:ShellViewModel">
-  <Grid ColumnDefinitions="252,*">
-    <!-- Menú lateral según rol -->
-    <Border Background="{StaticResource Pine}">
+  <!-- Atajos: Ctrl/Cmd+B (menú compacto) y Esc (cierra el último mensaje) en ShellView.axaml.cs -->
+
+  <Grid ColumnDefinitions="Auto,*">
+    <!-- Menú lateral según rol (252 px, o 72 px en modo compacto) -->
+    <Border Background="{StaticResource Pine}" Width="{Binding SidebarWidth}">
       <DockPanel>
         <!-- El letrero de la farmacia -->
-        <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="22,24,20,28" Spacing="12">
+        <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="16,24,16,28" Spacing="12"
+                    HorizontalAlignment="{Binding IsCompact, Converter={x:Static conv:CompactAlign.Instance}}">
           <Border Classes="sign" Width="40" Height="40" CornerRadius="10">
             <PathIcon Data="{StaticResource CrossIcon}" Width="20" Height="20" Foreground="White" />
           </Border>
-          <StackPanel VerticalAlignment="Center" Spacing="1">
+          <StackPanel VerticalAlignment="Center" Spacing="1" IsVisible="{Binding IsExpanded}">
             <TextBlock Text="Farmacia" Foreground="White" FontWeight="Bold" FontSize="17" />
             <TextBlock Text="Sopocachi · La Paz" Foreground="{StaticResource PineMuted}" FontSize="12" />
           </StackPanel>
@@ -21,7 +25,7 @@
 
         <!-- Sesión -->
         <Border DockPanel.Dock="Bottom" Margin="12,8,12,14" Padding="12" CornerRadius="10"
-                Background="{StaticResource PineHover}">
+                Background="{StaticResource PineHover}" IsVisible="{Binding IsExpanded}">
           <StackPanel Spacing="10">
             <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10">
               <Border Width="36" Height="36" CornerRadius="18" Background="{StaticResource PineRaised}"
@@ -52,14 +56,33 @@
           </StackPanel>
         </Border>
 
-        <ListBox Classes="nav" ItemsSource="{Binding Items}" SelectedItem="{Binding Selected}">
+        <!-- Sesión en modo compacto: iniciales y salir -->
+        <StackPanel DockPanel.Dock="Bottom" Margin="0,8,0,16" Spacing="10" HorizontalAlignment="Center"
+                    IsVisible="{Binding IsCompact}">
+          <Border Width="36" Height="36" CornerRadius="18" Background="{StaticResource PineRaised}"
+                  BorderBrush="{StaticResource Brand}" BorderThickness="1" ToolTip.Tip="{Binding Session.FullName}">
+            <TextBlock Text="{Binding Session.FullName, Converter={x:Static conv:Initials.Instance}}"
+                       Foreground="White" FontWeight="SemiBold" FontSize="13"
+                       HorizontalAlignment="Center" VerticalAlignment="Center" />
+          </Border>
+          <Button Command="{Binding LogoutCommand}" Background="Transparent" BorderThickness="0"
+                  HorizontalAlignment="Center" ToolTip.Tip="Cerrar sesión">
+            <Viewbox Width="18" Height="18">
+              <Path Classes="icon" Data="{StaticResource LogoutIcon}" Stroke="{StaticResource PineText}" />
+            </Viewbox>
+          </Button>
+        </StackPanel>
+
+        <ListBox Classes="nav" Classes.compact="{Binding IsCompact}" ItemsSource="{Binding Items}"
+                 SelectedItem="{Binding Selected}">
           <ListBox.ItemTemplate>
             <DataTemplate x:DataType="vm:NavItem">
-              <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12">
+              <Grid ColumnDefinitions="Auto,*" ToolTip.Tip="{Binding Title}">
                 <Viewbox Width="20" Height="20" VerticalAlignment="Center">
                   <Path Classes="navicon" Data="{Binding Title, Converter={x:Static conv:NavIcon.Instance}}" />
                 </Viewbox>
-                <StackPanel Grid.Column="1">
+                <StackPanel Grid.Column="1" Margin="12,0,0,0"
+                            IsVisible="{Binding $parent[UserControl].((vm:ShellViewModel)DataContext).IsExpanded}">
                   <TextBlock Text="{Binding Title}" FontWeight="SemiBold" />
                   <TextBlock Text="{Binding Subtitle}" FontSize="11" Opacity="0.72" TextTrimming="CharacterEllipsis" />
                 </StackPanel>
@@ -71,25 +94,75 @@
     </Border>
 
     <!-- Contenido -->
-    <DockPanel Grid.Column="1">
-      <Border DockPanel.Dock="Top" Background="{StaticResource Surface}" BorderBrush="{StaticResource Line}"
-              BorderThickness="0,0,0,1" Padding="28,16">
-        <Grid ColumnDefinitions="*,Auto">
-          <StackPanel Spacing="2">
-            <TextBlock Classes="h1" Text="{Binding Selected.Title}" />
-            <TextBlock Classes="muted" FontSize="13" Text="{Binding Selected.Subtitle}" />
-          </StackPanel>
-          <Border Grid.Column="1" VerticalAlignment="Center" Padding="12,7" CornerRadius="18"
-                  Background="{StaticResource Canvas}" BorderBrush="{StaticResource Line}" BorderThickness="1">
-            <StackPanel Orientation="Horizontal" Spacing="8">
-              <Ellipse Classes="status" Classes.online="{Binding Status.IsOnline}" Width="9" Height="9"
-                       VerticalAlignment="Center" />
-              <TextBlock Text="{Binding Status.Summary}" FontSize="12" Foreground="{StaticResource Ink}" />
+    <Panel Grid.Column="1">
+      <DockPanel>
+        <Border DockPanel.Dock="Top" Background="{StaticResource Surface}" BorderBrush="{StaticResource Line}"
+                BorderThickness="0,0,0,1" Padding="20,16,28,16">
+          <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
+            <Button Name="ToggleMenu" Command="{Binding ToggleCompactCommand}" VerticalAlignment="Center"
+                    Background="Transparent" BorderThickness="0" Padding="6"
+                    ToolTip.Tip="Menú compacto (Ctrl+B)">
+              <Viewbox Width="20" Height="20">
+                <Path Classes="icon" Data="{StaticResource PanelIcon}" Stroke="{StaticResource Muted}" />
+              </Viewbox>
+            </Button>
+            <StackPanel Grid.Column="1" Spacing="2">
+              <TextBlock Classes="h1" Text="{Binding Selected.Title}" />
+              <TextBlock Classes="muted" FontSize="13" Text="{Binding Selected.Subtitle}" />
             </StackPanel>
-          </Border>
-        </Grid>
-      </Border>
-      <ContentControl Content="{Binding Page}" Margin="28,24" />
-    </DockPanel>
+            <Border Grid.Column="2" VerticalAlignment="Center" Padding="12,7" CornerRadius="18"
+                    Background="{StaticResource Canvas}" BorderBrush="{StaticResource Line}" BorderThickness="1">
+              <StackPanel Orientation="Horizontal" Spacing="8">
+                <Ellipse Classes="status" Classes.online="{Binding Status.IsOnline}" Width="9" Height="9"
+                         VerticalAlignment="Center" />
+                <TextBlock Text="{Binding Status.Summary}" FontSize="12" Foreground="{StaticResource Ink}" />
+              </StackPanel>
+            </Border>
+          </Grid>
+        </Border>
+        <ContentControl Content="{Binding Page}" Margin="28,24" />
+      </DockPanel>
+
+      <!-- Mensajes flotantes: abajo a la izquierda, el más nuevo abajo (máximo 3) -->
+      <ItemsControl Name="Toasts" ItemsSource="{Binding Toasts.Items}" HorizontalAlignment="Left"
+                    VerticalAlignment="Bottom" Margin="24,0,0,24">
+        <ItemsControl.ItemsPanel>
+          <ItemsPanelTemplate>
+            <StackPanel Spacing="10" />
+          </ItemsPanelTemplate>
+        </ItemsControl.ItemsPanel>
+        <ItemsControl.ItemTemplate>
+          <DataTemplate x:DataType="svc:ToastMessage">
+            <Border Classes="toast" Classes.aviso="{Binding IsWarning}" Classes.error="{Binding IsError}"
+                    Classes.info="{Binding IsInfo}" AutomationProperties.LiveSetting="Polite"
+                    AutomationProperties.Name="{Binding Title}">
+              <Grid ColumnDefinitions="Auto,*,Auto,Auto" ColumnSpacing="12">
+                <Viewbox Width="20" Height="20" VerticalAlignment="Top" Margin="0,1,0,0">
+                  <Panel Width="24" Height="24">
+                    <Path Classes="toasticon" Data="{StaticResource ToastOkIcon}" IsVisible="{Binding IsSuccess}" />
+                    <Path Classes="toasticon" Data="{StaticResource ToastWarnIcon}" IsVisible="{Binding IsWarning}" />
+                    <Path Classes="toasticon" Data="{StaticResource ToastErrorIcon}" IsVisible="{Binding IsError}" />
+                    <Path Classes="toasticon" Data="{StaticResource ToastInfoIcon}" IsVisible="{Binding IsInfo}" />
+                  </Panel>
+                </Viewbox>
+                <StackPanel Grid.Column="1" Spacing="2">
+                  <TextBlock Text="{Binding Title}" Foreground="White" FontWeight="SemiBold" TextWrapping="Wrap" />
+                  <TextBlock Text="{Binding Detail}" Foreground="{StaticResource PineText}" FontSize="12"
+                             TextWrapping="Wrap" IsVisible="{Binding HasDetail}" />
+                </StackPanel>
+                <Button Grid.Column="2" Classes="toastaction" VerticalAlignment="Top" Content="{Binding ActionText}"
+                        Command="{Binding RunActionCommand}" IsVisible="{Binding HasAction}" />
+                <Button Grid.Column="3" Classes="toastclose" VerticalAlignment="Top" Command="{Binding CloseCommand}"
+                        ToolTip.Tip="Cerrar">
+                  <Viewbox Width="14" Height="14">
+                    <Path Classes="icon" Data="{StaticResource CloseIcon}" Stroke="{StaticResource PineMuted}" />
+                  </Viewbox>
+                </Button>
+              </Grid>
+            </Border>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+    </Panel>
   </Grid>
 </UserControl>

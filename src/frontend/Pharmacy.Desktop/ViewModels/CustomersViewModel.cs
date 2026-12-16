@@ -59,14 +59,14 @@ public sealed partial class CustomersViewModel(ApiClient api) : ViewModelBase, I
         if (Selected is { } current)
         {
             await api.UpdateCustomerAsync(current.Id, request);
-            Info = $"Cliente {Name} actualizado.";
+            Notify($"Cliente {Name} actualizado");
         }
         else
         {
             try
             {
                 Selected = await api.CreateCustomerAsync(request);
-                Info = $"Cliente {Name} registrado.";
+                Notify($"Cliente {Name} registrado");
             }
             catch (ApiException e) when (e.Status == 409)
             {

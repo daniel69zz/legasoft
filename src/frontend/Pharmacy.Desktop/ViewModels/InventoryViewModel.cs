@@ -132,7 +132,7 @@ public sealed partial class InventoryViewModel(Operations operations, Session se
             Reason = "";
             await LoadOverviewAsync();
             await LoadDetailAsync(product.ProductId);
-            Info = $"{row.Type} de {row.Quantity:+0;-0} u. en el lote {row.LotNumber} registrado.";
+            Notify($"{row.Type} registrado", $"{row.Quantity:+0;-0} u. en el lote {row.LotNumber}.");
         });
     }
 

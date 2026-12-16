@@ -34,7 +34,56 @@
     <StreamGeometry x:Key="CrossIcon">M9,2 H15 V9 H22 V15 H15 V22 H9 V15 H2 V9 H9 Z</StreamGeometry>
     <StreamGeometry x:Key="LogoutIcon">M14,4 H19 V20 H14 M10,8 L6,12 L10,16 M6,12 H16</StreamGeometry>
     <FontFamily x:Key="Mono">Menlo, Consolas, monospace</FontFamily>
+
+    <!-- Mensajes flotantes (propuesta UX/UI ronda 2): fondo tinta y acento según el tono -->
+    <SolidColorBrush x:Key="WarnBright" Color="#F5B451" />
+    <SolidColorBrush x:Key="DangerBright" Color="#FF8A80" />
+    <SolidColorBrush x:Key="InfoBright" Color="#8CBCF5" />
+    <StreamGeometry x:Key="ToastOkIcon">M22,12 A10,10 0 1 1 2,12 A10,10 0 1 1 22,12 Z M9,12 L11,14 L15,10</StreamGeometry>
+    <StreamGeometry x:Key="ToastWarnIcon">M10.3,4 L2.2,18 A2,2 0 0 0 4,21 H20 A2,2 0 0 0 21.7,18 L13.7,4 A2,2 0 0 0 10.3,4 Z M12,9 V13 M12,17 H12.01</StreamGeometry>
+    <StreamGeometry x:Key="ToastErrorIcon">M22,12 A10,10 0 1 1 2,12 A10,10 0 1 1 22,12 Z M15,9 L9,15 M9,9 L15,15</StreamGeometry>
+    <StreamGeometry x:Key="ToastInfoIcon">M22,12 A10,10 0 1 1 2,12 A10,10 0 1 1 22,12 Z M12,16 V12 M12,8 H12.01</StreamGeometry>
+    <StreamGeometry x:Key="CloseIcon">M18,6 L6,18 M6,6 L18,18</StreamGeometry>
+    <StreamGeometry x:Key="PanelIcon">M5,3 H19 A2,2 0 0 1 21,5 V19 A2,2 0 0 1 19,21 H5 A2,2 0 0 1 3,19 V5 A2,2 0 0 1 5,3 Z M9,3 V21</StreamGeometry>
   </Styles.Resources>
+
+  <!-- Mensaje flotante: abajo a la izquierda del área de trabajo, sin robar el foco -->
+  <Style Selector="Border.toast">
+    <Setter Property="Background" Value="{StaticResource Ink}" />
+    <Setter Property="CornerRadius" Value="12" />
+    <Setter Property="Padding" Value="16,13,10,13" />
+    <Setter Property="Width" Value="380" />
+    <Setter Property="BoxShadow" Value="0 8 24 0 #2E0D1F1A, 0 1 3 0 #1A0D1F1A" />
+  </Style>
+  <Style Selector="Border.toast Path.toasticon">
+    <Setter Property="Stroke" Value="{StaticResource BrandBright}" />
+    <Setter Property="StrokeThickness" Value="2" />
+    <Setter Property="StrokeLineCap" Value="Round" />
+    <Setter Property="StrokeJoin" Value="Round" />
+  </Style>
+  <Style Selector="Border.toast.aviso Path.toasticon">
+    <Setter Property="Stroke" Value="{StaticResource WarnBright}" />
+  </Style>
+  <Style Selector="Border.toast.error Path.toasticon">
+    <Setter Property="Stroke" Value="{StaticResource DangerBright}" />
+  </Style>
+  <Style Selector="Border.toast.info Path.toasticon">
+    <Setter Property="Stroke" Value="{StaticResource InfoBright}" />
+  </Style>
+  <Style Selector="Border.toast Button.toastaction">
+    <Setter Property="Background" Value="{StaticResource PineRaised}" />
+    <Setter Property="Foreground" Value="{StaticResource BrandBright}" />
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="Padding" Value="10,4" />
+    <Setter Property="FontSize" Value="12" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="CornerRadius" Value="6" />
+  </Style>
+  <Style Selector="Border.toast Button.toastclose">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="Padding" Value="4" />
+  </Style>
 
   <!-- Superficies -->
   <Style Selector="Border.card">
@@ -290,6 +339,12 @@
     <Setter Property="FontWeight" Value="SemiBold" />
     <Setter Property="MinHeight" Value="40" />
     <Setter Property="Padding" Value="4,0,16,0" />
+  </Style>
+  <!-- Menú compacto (Ctrl+B): solo íconos centrados, el nombre aparece como ayuda emergente -->
+  <Style Selector="ListBox.nav.compact ListBoxItem">
+    <Setter Property="Padding" Value="0,11" />
+    <Setter Property="Margin" Value="10,2" />
+    <Setter Property="HorizontalContentAlignment" Value="Center" />
   </Style>
   <Style Selector="ListBox.nav ListBoxItem Path.navicon">
     <Setter Property="Stroke" Value="{StaticResource PineMuted}" />

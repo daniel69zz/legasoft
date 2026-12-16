@@ -76,6 +76,8 @@ public class CashierFlowTests
         Assert.True(string.IsNullOrEmpty(pos.Error), pos.Error);
         Assert.Contains("PCM-2401", pos.Receipt);
         Assert.Contains("PCM-2409", pos.Receipt);
+        // Propuesta UX/UI: la venta se confirma con un mensaje flotante con el monto y acceso al recibo.
+        Assert.Contains(shell.Toasts!.Items, t => t.Title.StartsWith("Venta registrada") && t.HasAction);
         await Settle();
         Capture(window, "03-venta-recibo");
 
@@ -95,6 +97,8 @@ public class CashierFlowTests
         cash.Justification = "Faltante de Bs 1,50 por cambio en monedas";
         await cash.CloseCommand.ExecuteAsync(null);
         Assert.False(cash.IsOpen, cash.Error);
+        // Con diferencia el aviso no se cierra solo: el cajero debe leerlo.
+        Assert.Contains(shell.Toasts!.Items, t => t.Title.Contains("diferencia") && !t.AutoClose);
         await Settle();
         Capture(window, "05-caja-cierre");
 

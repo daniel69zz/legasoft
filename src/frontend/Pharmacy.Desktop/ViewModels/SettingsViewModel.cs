@@ -81,7 +81,7 @@ public sealed partial class SettingsViewModel(ApiClient api, SyncWorker sync) : 
     {
         var backup = await api.CreateBackupAsync();
         await LoadBackupsAsync();
-        Info = $"Respaldo {backup.Name} generado el {backup.CreatedAt.ToLocalTime():dd/MM/yyyy HH:mm} ({backup.Rows} filas).";
+        Notify($"Respaldo {backup.Name} generado", $"{backup.CreatedAt.ToLocalTime():dd/MM/yyyy HH:mm} · {backup.Rows} filas.");
     });
 
     [RelayCommand]
@@ -96,7 +96,7 @@ public sealed partial class SettingsViewModel(ApiClient api, SyncWorker sync) : 
         ConfirmRestore = false;
         await LoadBackupsAsync();
         sync.Wake();
-        Info = $"Información recuperada desde {backup.Name}. El estado anterior quedó en {safety.Name}.";
+        Notify($"Información recuperada desde {backup.Name}", $"El estado anterior quedó en {safety.Name}.");
     });
 
     private async Task LoadBranchesAsync()

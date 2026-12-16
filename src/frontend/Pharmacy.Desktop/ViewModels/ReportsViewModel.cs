@@ -120,7 +120,7 @@ public sealed partial class ReportsViewModel(ApiClient api) : ViewModelBase, IAc
         var (from, to) = ReportRange();
         var file = await api.DownloadReportAsync(ReportKind.Kind, from, to, Branch, format);
         ExportedPath = await Downloads.SaveAsync(file.Content, file.FileName);
-        Info = $"Reporte guardado en {ExportedPath}.";
+        Notify("Reporte guardado", ExportedPath, ToastTone.Exito, "Abrir", OpenFile(ExportedPath));
     });
 
     /// <summary>SCRUM-34 · HU-29 (RF-100): resumen de una sucursal (requiere conexión).</summary>
@@ -154,7 +154,7 @@ public sealed partial class ReportsViewModel(ApiClient api) : ViewModelBase, IAc
         var file = await api.DownloadInvoiceAsync(invoice.Number);
         ExportedPath = await Downloads.SaveAsync(file.Content, file.FileName);
         FileOpener.Open(ExportedPath);
-        Info = $"Factura N.º {invoice.Number:D6} guardada en {ExportedPath} y abierta para imprimir.";
+        Notify($"Factura N.º {invoice.Number:D6} abierta para imprimir", ExportedPath);
     });
 
     private (DateOnly From, DateOnly To) ReportRange()
@@ -198,10 +198,18 @@ public sealed partial class ReportsViewModel(ApiClient api) : ViewModelBase, IAc
         var path = Path.Combine(ExportFolder, file.FileName);
         await File.WriteAllBytesAsync(path, file.Content);
         ExportedPath = path;
-        Info = file.IsEmpty
-            ? $"No hay ventas, egresos ni cierres en el período. Se guardó el archivo vacío en {path}."
-            : $"Reporte exportado a {path}.";
+        if (file.IsEmpty)
+            Notify("Período sin movimientos", $"No hay ventas, egresos ni cierres. Se guardó el archivo vacío en {path}.",
+                ToastTone.Info);
+        else Notify("Reporte exportado", path, ToastTone.Exito, "Abrir", OpenFile(path));
     });
+
+    /// <summary>Acción «Abrir» del mensaje flotante: fija la ruta al crear el mensaje, no al pulsarlo.</summary>
+    private static Func<Task> OpenFile(string path) => () =>
+    {
+        FileOpener.Open(path);
+        return Task.CompletedTask;
+    };
 
     private static DateOnly? ToDate(DateTime? value) => value is { } d ? DateOnly.FromDateTime(d) : null;
 }
