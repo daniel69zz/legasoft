@@ -51,6 +51,6 @@ notificaciones y la información consolidada en PostgreSQL.
 5. C3 — Componentes de la Aplicación Desktop y flujo de una venta sin conexión.
 6. C3 — Componentes del Backend Cloud, granularidad de servicios y acceso por schema.
 7. Sincronización local–cloud: flujo, mensaje Outbox, versiones, idempotencia y conflictos.
-8. ADR-001 a ADR-008 (ver [`adr/`](adr/)).
+8. ADR-001 a ADR-008 (ver [`adr/`](adr/)). Después del Documento 3 se agregaron ADR-009 y ADR-010.
 9. Relación con los requisitos y atributos de calidad (ver [`docs/trazabilidad/`](../trazabilidad/)).
 10. Conclusiones.

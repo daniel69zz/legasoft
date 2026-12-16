@@ -15,7 +15,9 @@ reemplaza.
 | [ADR-006](adr-006-servicios-cloud-separados.md) | Backend separado en servicios con fronteras claras | Aceptado |
 | [ADR-007](adr-007-sqlite-unica-por-puesto.md) | Una única base SQLite local por computadora | Aceptado |
 | [ADR-008](adr-008-sync-service-fachada.md) | Sync Service como punto único de sincronización | Aceptado |
+| [ADR-009](adr-009-panel-web-contenedor-propio.md) | Panel web de administración y KPIs en un contenedor propio, mismo origen que la API | Aceptado |
+| [ADR-010](adr-010-administrador-solo-equipos-autorizados.md) | El Administrador solo inicia sesión desde equipos autorizados, también con el panel web | Aceptado |
 
-Fuente: Documento 3 v3, sección 8
+Fuente: Documento 3 v3, sección 8 (ADR-001 a ADR-008). ADR-009 y ADR-010 son posteriores, de la versión 3.2.
 ([`../DOC3-arquitectura-modelo-c4-v3.pdf`](../DOC3-arquitectura-modelo-c4-v3.pdf)).
 Para nuevos ADR se puede usar la plantilla [`../adr-plantilla.tex`](../adr-plantilla.tex).

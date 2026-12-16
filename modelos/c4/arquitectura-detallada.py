@@ -101,7 +101,7 @@ flecha([(325, 870), (285, 870)], TEAL, doble=True)
 # ── Internet ────────────────────────────────────────────────────────────────────────────────────
 zona(590, 95, 250, 905, "INTERNET", "#fbfcfc", GRIS, guion=True)
 caja(608, 450, 214, 230, "Cloudflare", [
-    "farmacia.bell7738.com", "DNS + proxy", "HTTPS obligatorio",
+    "farmacia.bell7738.com", "panel.bell7738.com", "DNS + proxy", "HTTPS obligatorio",
     "TLS 1.2 / 1.3", "(TLS 1.0 y 1.1 rechazados)", "HTTP → redirige a HTTPS",
     "oculta la IP del servidor"], borde=NARANJA, color_titulo=NARANJA)
 
@@ -115,11 +115,18 @@ insignia(548, 734, 1, AZUL)
 flecha([(520, 850), (578, 850), (578, 650), (608, 650)], TEAL)
 insignia(548, 850, 2, TEAL)
 t(715, 158, "Lo que viaja por Internet", 13, "bold", OSCURO, "middle")
+# Panel web: la gerencia lo usa desde cualquier navegador
+chip(608, 760, 214, 48, "Navegador", "gerencia · contadora · operaciones")
+flecha([(715, 760), (715, 680)], AZUL)
+insignia(715, 722, 5, AZUL)
+t(733, 719, "panel web", 11, "bold", AZUL)
+t(733, 734, "HTTPS + JWT", 11, "normal", AZUL)
 for i, linea in enumerate([
         ("①", "App → servidor", AZUL), ("", "HTTPS + token JWT", AZUL), ("", "login, usuarios, reportes,", AZUL),
         ("", "compras, consultas en línea", AZUL), ("", "", AZUL),
         ("②", "Sync Worker → servidor", TEAL), ("", "POST /sync/push (Outbox)", TEAL), ("", "GET /sync/pull (catálogo)", TEAL),
-        ("", "GET /sync/pull-lots", TEAL), ("", "(lotes y stock de los demás)", TEAL)]):
+        ("", "GET /sync/pull-lots", TEAL), ("", "(lotes y stock de los demás)", TEAL), ("", "", AZUL),
+        ("⑤", "Navegador → panel web", AZUL)]):
     n, texto, color = linea
     t(612, 190 + i * 22, f"{n} {texto}".strip(), 12.5, "bold" if n else "normal", color)
 
@@ -127,7 +134,7 @@ for i, linea in enumerate([
 zona(870, 95, 1110, 905, "SERVIDOR VPS (Ubuntu)", "#fafbfc", OSCURO)
 t(886, 142, "desde Internet solo se llega", 12, "normal", GRIS, italica=True)
 t(886, 158, "a nginx por el puerto 443", 12, "normal", GRIS, italica=True)
-caja(890, 470, 222, 210, "nginx", ["puertos 80 y 443", "certificado Let's Encrypt", "(certbot, se renueva solo)", "TLS 1.2 / 1.3", "reenvía a 127.0.0.1:5100", "logs en /var/log/nginx"], borde=OSCURO)
+caja(890, 470, 222, 210, "nginx", ["puertos 80 y 443", "certificado Let's Encrypt", "(certbot, se renueva solo)", "TLS 1.2 / 1.3", "farmacia → 127.0.0.1:5100", "panel → 127.0.0.1:5200", "logs en /var/log/nginx"], borde=OSCURO)
 flecha([(822, 565), (890, 565)], NARANJA, grosor=2.6)
 insignia(856, 545, 3, NARANJA)
 caja(890, 760, 222, 190, "cron del servidor", ["todos los días a las 03:30", "respaldo-completo.sh", "pg_dump de toda la base", "→ /var/backups/farmacia", "se guardan 14 días", "si falla, avisa por correo"], borde=GRIS)
@@ -139,6 +146,14 @@ caja(1160, 420, 222, 290, "API Gateway", [
     borde=OSCURO, fondo="#ffffff", tam=11.5)
 flecha([(1112, 565), (1160, 565)], OSCURO, grosor=2.6)
 insignia(1136, 545, 4, OSCURO)
+
+# Panel web: contenedor propio, separado del Gateway y de la aplicación de escritorio
+caja(1160, 150, 222, 230, "Panel web", [
+    "nginx sin privilegios", "127.0.0.1:5200", "KPIs, cierres, reportes,", "auditoría (solo consulta)", "",
+    "reenvía solo /auth/login", "y /api/* al Gateway", "(red interna, sin CORS)"], borde=OSCURO, fondo="#ffffff", tam=11.5)
+flecha([(1060, 470), (1060, 265), (1160, 265)], OSCURO, grosor=2.2)
+flecha([(1271, 380), (1271, 420)], OSCURO)
+t(1281, 404, "/auth/login · /api/*", 10.5, "normal", "#4d5f64")
 
 # Bus del Gateway hacia los servicios
 partes.append(f'<path d="M1382,565 L1410,565 M1410,215 L1410,640" stroke="{OSCURO}" stroke-width="2.4" fill="none"/>')
@@ -181,13 +196,14 @@ caja(1720, 840, 220, 120, "Mailpit (SMTP)", ["buzón de correo del sistema", "we
 flecha([(1680, 900), (1720, 900)], NARANJA)
 t(1700, 892, "SMTP", 10, "bold", NARANJA, "middle")
 
-caja(1160, 740, 222, 220, "Volúmenes", ["farmacia_logs", "un .log por servicio y día", "(Gateway, Identity, Sync,", "Business), 14 días", "farmacia_backups", "respaldos a pedido", "datos de PostgreSQL"], borde=GRIS, fondo="#ffffff", tam=11.5)
+caja(1160, 740, 222, 220, "Volúmenes y logs", ["farmacia_backups", "respaldos a pedido", "datos de PostgreSQL", "",
+    "logs: /var/log/farmacia", "(carpeta del servidor)", "un .log por servicio y día,", "14 días"], borde=GRIS, fondo="#ffffff", tam=11.5)
 
 # ── Desarrollo y despliegue ─────────────────────────────────────────────────────────────────────
 zona(20, 1030, 1960, 370, "DESARROLLO Y DESPLIEGUE", "#f7f7fb", "#4b4f8a")
 caja(40, 1075, 240, 110, "Equipo Legasoft", ["rama feature/SCRUM-n", "commits tipo(SCRUM-n)", "pull request revisado"], borde="#4b4f8a")
-caja(330, 1075, 270, 110, "GitHub", ["repositorio daniel69zz/legasoft", "pull requests y tags v1.0 – v3.1"], borde="#4b4f8a")
-caja(650, 1075, 300, 110, "GitHub Actions · Solución .NET", ["compila y corre 188 pruebas xUnit", "cobertura ≥ 70 % · complejidad ≤ 10", "en cada pull request"], borde="#4b4f8a")
+caja(330, 1075, 270, 110, "GitHub", ["repositorio daniel69zz/legasoft", "pull requests y tags v1.0 – v3.2"], borde="#4b4f8a")
+caja(650, 1075, 300, 110, "GitHub Actions · Solución .NET", ["compila y corre 199 pruebas xUnit", "cobertura ≥ 70 % · complejidad ≤ 10", "imágenes Docker y prueba del panel"], borde="#4b4f8a")
 caja(1000, 1075, 300, 110, "GitHub Actions · Despliegue", ["al fusionar en main con la CI en verde", "SSH con clave limitada", "→ deploy/vps/deploy.sh"], borde="#4b4f8a")
 caja(330, 1230, 270, 130, "Jira · proyecto SCRUM", ["épicas e historias con Gherkin", "la clave va en ramas, commits,", "PR y pruebas (trazabilidad)"], borde="#4b4f8a")
 caja(650, 1230, 300, 130, "Empaquetado", ["empaquetar-windows.sh → .zip", "empaquetar-macos.sh → .dmg", "uno por puesto, sin instalar .NET", "→ se instalan en los puestos"], borde="#4b4f8a")
