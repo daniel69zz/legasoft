@@ -113,6 +113,12 @@ public class CashierFlowTests
         await Settle();
         Capture(window, "06-sincronizacion");
 
+        // Para el manual: la pantalla de clientes del cajero (RF-084).
+        shell.Selected = shell.Items.Single(i => i.Title == "Clientes");
+        if (shell.Page is IActivatable clients) await clients.ActivateAsync();
+        await Settle();
+        Capture(window, "06c-clientes");
+
         // HU-16.2: cajero1 entrega la caja a cajero2, que confirma el monto contado y abre su turno.
         shell.Selected = shell.Items.Single(i => i.Title == "Caja");
         cash = Assert.IsType<CashViewModel>(shell.Page);
@@ -167,6 +173,12 @@ public class CashierFlowTests
         Assert.Contains(inventory.Movements, m => m.Quantity == -3 && m.Reason == "Producto dañado");
         await Settle();
         Capture(window, "07b-inventario-ajuste");
+
+        // Para el manual: el catálogo del farmacéutico (RF-009).
+        shell.Selected = shell.Items.Single(i => i.Title == "Catálogo");
+        if (shell.Page is IActivatable catalog) await catalog.ActivateAsync();
+        await Settle();
+        Capture(window, "07c-catalogo");
 
         // Con el backend en línea: el administrador ve usuarios y reportes consolidados.
         shell.LogoutCommand.Execute(null);
@@ -297,6 +309,11 @@ public class CashierFlowTests
     {
         if (Screenshots is null) return;
         Directory.CreateDirectory(Screenshots);
+        // En las capturas del manual solo queda el mensaje flotante de la última acción;
+        // los anteriores taparían la pantalla que se quiere mostrar.
+        if ((window.DataContext as MainWindowViewModel)?.Current is ShellViewModel { Toasts: { } toasts })
+            foreach (var toast in toasts.Items.SkipLast(1).ToList()) toasts.Dismiss(toast);
+        Dispatcher.UIThread.RunJobs();
         window.CaptureRenderedFrame()?.Save(Path.Combine(Screenshots, $"{name}.png"));
     }
 }

@@ -20,6 +20,10 @@ al 3. Corresponden a las Figuras 1 a 4 del Documento 3
 
 ![Diagrama de contenedores](c4-2-contenedores.png)
 
+Desde la versión 3.2 incluye el **Panel web** de administración y KPIs: un contenedor propio (nginx)
+que la gerencia usa desde el navegador y que solo reenvía `/auth/login` y `/api/*` al API Gateway.
+La imagen se exporta con el visor de draw.io a partir de `c4-2-contenedores.drawio`.
+
 ## Componentes — Aplicación Desktop (nivel 3)
 
 ![Componentes de la Aplicación Desktop](c4-3a-componentes-desktop.png)
@@ -61,4 +65,4 @@ el Gateway ni la renovación de tokens.
 
 ## Arquitectura detallada
 
-`arquitectura-detallada.png` / `.svg`: todas las piezas del sistema en producción y cómo se comunican (puestos, Cloudflare, nginx, Gateway, servicios, PostgreSQL, correo, respaldos, logs y despliegue). Se genera con `python3 modelos/c4/arquitectura-detallada.py`.
+`arquitectura-detallada.png` / `.svg`: todas las piezas del sistema en producción y cómo se comunican (puestos, Cloudflare, nginx, panel web, Gateway, servicios, PostgreSQL, correo, respaldos, logs y despliegue). Se genera con `python3 modelos/c4/arquitectura-detallada.py`.

@@ -166,6 +166,7 @@ dotnet test Pharmacy.sln --filter "Requirement=RF-001"
 | HU-01 · RF-001, RNF-004 | `Identity.Api/AuthEndpoints.cs`, `LoginViewModel` | `IdentityApiTests` (login, mensaje genérico, bloqueo) |
 | HU-02 · RF-002 a RF-005, RF-075 | `UserEndpoints.cs`, `RolePermissions`, `UsersViewModel` | `IdentityApiTests` (403, alta, modificación de rol, desactivación, auditoría) |
 | HU-05 · RF-009 a RF-012 | `CatalogEndpoints.cs`, `Product.UpdateDetails`, `CatalogViewModel` | `ProductTests`, `CatalogApiTests` |
+| HU-06 · RF-017, RF-109 | `Product.MinimumStock` y `Product.Location` (stock mínimo y estante), formulario de `CatalogViewModel` | `ProductTests` (`Cada_producto_define_su_stock_minimo_…`, `Registra_y_modifica_la_ubicacion_…`) |
 | RF-006, RF-008 | Dispositivos autorizados y asistencia en `AuthEndpoints.cs` | `Cajero_en_equipo_no_autorizado_es_rechazado` |
 | RF-037 a RF-047, RF-049 | `Sale`, `RegisterSaleHandler`, `PosViewModel` | `SaleTests`, `RegisterSaleHandlerTests` |
 | RF-024, RF-095 | `FefoAllocator`, `Lot.Withdraw` | `FefoAllocatorTests` |

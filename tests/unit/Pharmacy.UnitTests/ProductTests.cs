@@ -3,7 +3,7 @@ using static Pharmacy.UnitTests.TestData;
 
 namespace Pharmacy.UnitTests;
 
-/// <summary>HU-05: reglas del catálogo de medicamentos (RF-009 a RF-012).</summary>
+/// <summary>HU-05 y HU-06: reglas del catálogo de medicamentos (RF-009 a RF-012, RF-017, RF-109).</summary>
 public class ProductTests
 {
     [Fact]
@@ -36,6 +36,36 @@ public class ProductTests
         Assert.Equal(Now, p.UpdatedAt);
         Assert.Throws<DomainException>(() =>
             p.UpdateDetails("Amoxil", "", "", "", "", "", false, -1m, 0, "", Now));
+    }
+
+    [Fact]
+    [Trait("JiraIssue", "SCRUM-15")]
+    [Trait("Requirement", "RF-017")]
+    public void Cada_producto_define_su_stock_minimo_y_no_admite_negativos()
+    {
+        var p = Product(minimum: 20);
+        Assert.Equal(20, p.MinimumStock);
+
+        p.UpdateDetails(p.Name, p.ActiveIngredient, p.Concentration, p.Presentation, p.Laboratory, p.Category,
+            p.RequiresPrescription, p.SalePrice, 35, p.Location, Now);
+        Assert.Equal(35, p.MinimumStock);
+
+        Assert.Throws<DomainException>(() => Product(minimum: -1));
+        Assert.Throws<DomainException>(() => p.UpdateDetails(p.Name, "", "", "", "", "", false, 2m, -5, "", Now));
+    }
+
+    [Fact]
+    [Trait("JiraIssue", "SCRUM-15")]
+    [Trait("Requirement", "RF-109")]
+    public void Registra_y_modifica_la_ubicacion_fisica_del_producto()
+    {
+        var p = new Pharmacy.Domain.Catalog.Product(Guid.NewGuid(), "P-0002", "Ibuprofeno", "Ibuprofeno", "400 mg",
+            "Tableta", "Lab", "Analgésicos", false, 1m, 0, "Estante A1");
+        Assert.Equal("Estante A1", p.Location);
+
+        p.UpdateDetails(p.Name, p.ActiveIngredient, p.Concentration, p.Presentation, p.Laboratory, p.Category,
+            p.RequiresPrescription, p.SalePrice, p.MinimumStock, "Vitrina 1", Now);
+        Assert.Equal("Vitrina 1", p.Location);
     }
 
     [Fact]

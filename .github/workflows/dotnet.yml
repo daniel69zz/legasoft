@@ -3,9 +3,11 @@ name: Solución .NET
 on:
   push:
     branches: [main]
-    paths: ["src/**", "tests/**", "tools/**", "*.props", "Pharmacy.sln", "global.json", ".github/workflows/dotnet.yml", ".github/scripts/**"]
+    paths: ["src/**", "tests/**", "tools/**", "*.props", "Pharmacy.sln", "global.json", ".github/workflows/dotnet.yml", ".github/scripts/**",
+            "docker-compose.yml", "deploy/Dockerfile", "deploy/postgres/**"]
   pull_request:
-    paths: ["src/**", "tests/**", "tools/**", "*.props", "Pharmacy.sln", "global.json", ".github/workflows/dotnet.yml", ".github/scripts/**"]
+    paths: ["src/**", "tests/**", "tools/**", "*.props", "Pharmacy.sln", "global.json", ".github/workflows/dotnet.yml", ".github/scripts/**",
+            "docker-compose.yml", "deploy/Dockerfile", "deploy/postgres/**"]
 
 jobs:
   build-test:
@@ -36,3 +38,25 @@ jobs:
         with:
           name: resultados-pruebas
           path: TestResults
+
+  # ADR-009 y ADR-010: las imágenes de los servicios y del panel web se construyen aquí, antes de llegar al
+  # VPS, y el panel se prueba de punta a punta contra el docker compose (inicio de sesión por rol, rutas
+  # reenviadas, permisos y descargas). El despliegue espera a que este job también termine en verde.
+  docker-panel:
+    name: Imágenes Docker y panel web
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - name: Construir las imágenes
+        run: docker compose build
+      - name: Levantar el backend y el panel
+        run: docker compose up -d
+      - name: Prueba de punta a punta del panel web
+        run: .github/scripts/panel-e2e.sh http://localhost:5200
+      - name: Logs de los servicios si algo falla
+        if: failure()
+        run: docker compose logs --no-color --tail=200
+      - name: Bajar los contenedores
+        if: always()
+        run: docker compose down -v
