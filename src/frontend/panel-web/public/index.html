@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Panel de administración · Farmacia</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%230E7A5E'/%3E%3Cpath d='M9.5 5h5v4.5H19v5h-4.5V19h-5v-4.5H5v-5h4.5z' fill='white'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="admin.css">
+</head>
+<body>
+  <!-- Inicio de sesión: los mismos usuarios del sistema; el sitio no guarda contraseñas -->
+  <main id="login" class="login" hidden>
+    <section class="login-card" aria-labelledby="login-title">
+      <div class="brand">
+        <span class="sign" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 2h6v7h7v6h-7v7H9v-7H2V9h7z"/></svg></span>
+        <div>
+          <strong>Farmacia</strong>
+          <span>Panel de administración y KPIs</span>
+        </div>
+      </div>
+      <h1 id="login-title">Iniciar sesión</h1>
+      <p class="muted">Para la gerencia, la contadora y operaciones. Los cajeros trabajan en el puesto de caja.</p>
+      <form id="login-form" novalidate>
+        <label>Usuario <input name="user" autocomplete="username" required></label>
+        <label>Contraseña <input name="password" type="password" autocomplete="current-password" required></label>
+        <p id="login-error" class="field-error" role="alert"></p>
+        <button class="primary" type="submit">Entrar</button>
+      </form>
+      <p class="fine">El Administrador trabaja desde su puesto autorizado; en la web entra solo si el equipo <code>WEB-ADMIN</code> está habilitado para él.</p>
+    </section>
+  </main>
+
+  <div id="app" class="app" hidden>
+    <aside class="sidebar" aria-label="Menú principal">
+      <div class="brand">
+        <span class="sign" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 2h6v7h7v6h-7v7H9v-7H2V9h7z"/></svg></span>
+        <div>
+          <strong>Farmacia</strong>
+          <span>Administración · KPIs</span>
+        </div>
+      </div>
+      <nav id="nav"></nav>
+      <div class="session">
+        <span id="initials" class="avatar"></span>
+        <div class="who">
+          <strong id="full-name"></strong>
+          <span id="role"></span>
+        </div>
+        <button id="logout" class="ghost" type="button" title="Cerrar sesión" aria-label="Cerrar sesión">
+          <svg viewBox="0 0 24 24"><path d="M14 4h5v16h-5M10 8l-4 4 4 4M6 12h10"/></svg>
+        </button>
+      </div>
+    </aside>
+
+    <div class="content">
+      <header class="topbar">
+        <div>
+          <h1 id="page-title"></h1>
+          <p id="page-subtitle" class="muted"></p>
+        </div>
+        <div class="top-actions">
+          <span id="updated" class="pill"></span>
+          <button id="refresh" class="secondary" type="button">Actualizar</button>
+        </div>
+      </header>
+      <main id="page" class="page" tabindex="-1"></main>
+    </div>
+  </div>
+
+  <!-- Mensajes flotantes: abajo a la izquierda, como en el puesto de caja -->
+  <div id="toasts" class="toasts" aria-live="polite"></div>
+  <div id="tooltip" class="tooltip" role="tooltip" hidden></div>
+
+  <script src="admin.js"></script>
+</body>
+</html>

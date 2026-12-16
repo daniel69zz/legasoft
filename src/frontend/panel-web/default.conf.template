@@ -1,0 +1,59 @@
+# Plantilla: al arrancar, la imagen de nginx reemplaza ${GATEWAY_UPSTREAM} (host:puerto del Gateway).
+# Panel web de administración y KPIs: contenedor propio, separado del Gateway y de la app de escritorio.
+# Sirve la página estática y reenvía al API Gateway, por la red interna de Docker, solo lo que el panel usa:
+# el inicio de sesión (/auth/login) y la API de consulta (/api/). Así la página y la API comparten origen
+# y no hace falta CORS; la sincronización de los puestos (/sync) y Swagger no pasan por aquí.
+server {
+    listen 8080;
+    server_name _;
+    server_tokens off;
+    root /usr/share/nginx/html;
+    index index.html;
+    client_max_body_size 1m;
+
+    # Resolver de Docker: el Gateway se vuelve a resolver si su contenedor se recrea con otra IP.
+    resolver 127.0.0.11 valid=10s ipv6=off;
+    set $gateway http://${GATEWAY_UPSTREAM};
+
+    # Solo recursos propios: sin scripts ni estilos de terceros, y la página no se puede incrustar.
+    add_header Content-Security-Policy "default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; frame-ancestors 'none'" always;
+    add_header X-Content-Type-Options "nosniff" always;
+    add_header Referrer-Policy "no-referrer" always;
+
+    location = /auth/login {
+        limit_except POST { deny all; }
+        proxy_pass $gateway;
+        proxy_http_version 1.1;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $http_x_forwarded_proto;
+        proxy_read_timeout 60s;
+    }
+
+    location /api/ {
+        proxy_pass $gateway;
+        proxy_http_version 1.1;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $http_x_forwarded_proto;
+        proxy_read_timeout 60s;
+    }
+
+    # Salud del contenedor (deploy.sh y Docker).
+    location = /salud {
+        access_log off;
+        default_type text/plain;
+        return 200 "ok";
+    }
+
+    # La página siempre se revalida para que cada despliegue se vea al instante.
+    location / {
+        add_header Cache-Control "no-cache" always;
+        add_header Content-Security-Policy "default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; frame-ancestors 'none'" always;
+        add_header X-Content-Type-Options "nosniff" always;
+        add_header Referrer-Policy "no-referrer" always;
+        try_files $uri $uri/ =404;
+    }
+}
