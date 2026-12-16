@@ -264,6 +264,7 @@ public class Sprint3ApiTests : IDisposable
 
         var pdf = Encoding.Latin1.GetString(await cashier.GetByteArrayAsync("/api/invoices/1/pdf"));
         Assert.Contains("FACTURA SIMULADA N.º 000001", pdf);
+        Assert.Contains("0.373 0.749 0.557 rg", pdf);   // logo de la farmacia, dibujado con trazos vectoriales
         Assert.Contains("SIN VALIDEZ FISCAL", pdf);
         Assert.Contains("IVA 13 %", pdf);
         Assert.Contains("IT 3 %", pdf);

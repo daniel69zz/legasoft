@@ -104,7 +104,7 @@ public static class InvoicePdf
     public static byte[] Build(InvoiceDto i)
     {
         var pdf = new SimplePdf();
-        pdf.Text(i.Company.CompanyName, 16, bold: true);
+        pdf.Logo(40, i.Company.CompanyName, 16);
         if (i.Company.CompanyTaxId.Length > 0) pdf.Text($"NIT {i.Company.CompanyTaxId}", 10);
         pdf.Text($"{i.Company.CompanyAddress} · Sucursal {i.Company.BranchName}", 10)
             .Space()
